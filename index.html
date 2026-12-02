@@ -2,8 +2,8 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SPX Express - Gate Control System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SPX PDA - Gate Control</title>
     <!-- SUPABASE JS SDK -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- EMAILJS SDK -->
@@ -13,152 +13,126 @@
         :root {
             --primary: #f97316;
             --primary-dark: #ea580c;
-            --primary-light: #ffedd5;
             --bg-body: #0f172a;
             --card-bg: #1e293b;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
             --border: #334155;
-            --input-bg: #0f172a;
-            --success: #22c55e;
-            --danger: #ef4444;
-            --warning: #f59e0b;
+            --input-bg: #020617;
+            --success: #16a34a;
+            --success-hover: #15803d;
+            --danger: #dc2626;
+            --danger-hover: #b91c1c;
+            --info: #0284c7;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-        body { background-color: var(--bg-body); color: var(--text-main); min-height: 100vh; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-body); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
 
         /* LOGIN SCREEN */
         .login-overlay {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: linear-gradient(135deg, #0f172a 0%, #ea580c 100%);
-            display: flex; justify-content: center; align-items: center; z-index: 9999;
+            background: linear-gradient(160deg, #0f172a 0%, #ea580c 100%);
+            display: flex; justify-content: center; align-items: center; z-index: 9999; padding: 20px;
         }
         .login-card {
-            background: var(--card-bg); padding: 40px; border-radius: 16px;
-            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5); width: 100%; max-width: 380px;
-            text-align: center; border-top: 8px solid var(--primary);
+            background: var(--card-bg); padding: 28px 22px; border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.6); width: 100%; max-width: 360px;
+            text-align: center; border-top: 6px solid var(--primary);
         }
-        .login-card h2 { color: var(--primary); font-size: 24px; font-weight: 900; letter-spacing: 0.5px; }
-        .login-card p { color: var(--text-muted); font-size: 13px; margin-bottom: 25px; }
-        .login-field { margin-bottom: 18px; text-align: left; }
+        .login-card h2 { color: var(--primary); font-size: 22px; font-weight: 900; }
+        .login-card p { color: var(--text-muted); font-size: 13px; margin-bottom: 20px; }
+        .login-field { margin-bottom: 15px; text-align: left; }
         .login-field label { display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 5px; }
         .login-field input {
-            width: 100%; padding: 12px; border: 1.5px solid var(--border); border-radius: 8px;
-            font-size: 14px; outline: none; transition: all 0.2s; background: var(--input-bg); color: var(--text-main);
+            width: 100%; padding: 14px; border: 1.5px solid var(--border); border-radius: 10px;
+            font-size: 16px; outline: none; background: var(--input-bg); color: var(--text-main);
         }
-        .login-field input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(249,115,22,0.3); }
+        .login-field input:focus { border-color: var(--primary); }
 
-        /* NAVBAR */
+        /* NAVBAR PDA */
         .navbar {
-            background-color: #1e293b; border-bottom: 2px solid var(--primary); color: white; padding: 12px 25px;
+            background-color: var(--card-bg); border-bottom: 2px solid var(--primary); padding: 12px 16px;
+            display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100;
+        }
+        .navbar-brand { display: flex; align-items: center; gap: 8px; }
+        .brand-logo { background: var(--primary); color: white; padding: 3px 8px; border-radius: 6px; font-weight: 900; font-size: 15px; }
+        .brand-title { font-size: 15px; font-weight: 800; }
+        .btn-logout { background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+
+        /* PDA CONTAINER */
+        .pda-container {
+            width: 100%; max-width: 480px; margin: 0 auto; padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 16px;
+        }
+
+        /* STATUS BAR */
+        .status-strip {
+            background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px;
             display: flex; justify-content: space-between; align-items: center;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3);
         }
-        .navbar-brand { display: flex; align-items: center; gap: 12px; }
-        .brand-logo { background: var(--primary); color: white; padding: 4px 10px; border-radius: 6px; font-weight: 900; font-size: 18px; }
-        .brand-title { font-size: 18px; font-weight: 800; letter-spacing: 0.5px; color: var(--text-main); }
-        .user-info { display: flex; align-items: center; gap: 12px; font-size: 13px; }
-        .user-badge { background: rgba(249, 115, 22, 0.2); color: var(--primary); padding: 5px 12px; border-radius: 20px; font-weight: 600; border: 1px solid var(--primary); }
+        .status-item { display: flex; flex-direction: column; }
+        .status-label { font-size: 11px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+        .status-val { font-size: 20px; font-weight: 900; color: var(--success); }
 
-        /* LAYOUT MAIN */
-        .main-container { padding: 20px; max-width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
-
-        /* DASHBOARD CARDS */
-        .dashboard-grid { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-        .dash-card {
-            background: var(--card-bg); padding: 12px 18px; border-radius: 10px;
-            border: 1px solid var(--border); box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-            display: flex; flex-direction: column; justify-content: center;
-            min-width: 140px; flex: 0 0 auto; border-left: 4px solid var(--primary);
+        /* BIG MENU BUTTONS */
+        .menu-grid { display: flex; flex-direction: column; gap: 14px; margin-top: 4px; }
+        .big-btn {
+            width: 100%; padding: 22px 20px; border: none; border-radius: 16px; color: white;
+            display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3); transition: transform 0.1s; text-align: left;
         }
-        .dash-card.total-inside { border-left-color: var(--success); background: #064e3b; }
-        .dash-card.total-master { border-left-color: #0284c7; background: #0c4a6e; }
-        .dash-card .title { font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; white-space: nowrap; }
-        .dash-card .value { font-size: 22px; font-weight: 900; color: var(--text-main); margin-top: 2px; white-space: nowrap; }
-
-        /* TOP WORKSPACE GRID */
-        .top-grid { display: grid; grid-template-columns: 320px 1fr; gap: 20px; align-items: start; }
+        .big-btn:active { transform: scale(0.98); }
+        .big-btn-in { background: linear-gradient(135deg, #16a34a, #15803d); }
+        .big-btn-new { background: linear-gradient(135deg, #f97316, #ea580c); }
+        .big-btn-out { background: linear-gradient(135deg, #dc2626, #b91c1c); }
         
-        .panel { 
-            background: var(--card-bg); padding: 18px; border-radius: 12px; 
-            border: 1px solid var(--border); box-shadow: 0 2px 5px rgba(0,0,0,0.2); 
+        .big-btn-title { font-size: 20px; font-weight: 900; letter-spacing: 0.5px; display: block; }
+        .big-btn-sub { font-size: 12px; opacity: 0.9; display: block; margin-top: 3px; }
+        .big-btn-icon { font-size: 32px; }
+
+        /* ACTION VIEWS (SCANNER & NEW GUEST) */
+        .action-card {
+            background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+            display: none; flex-direction: column; gap: 14px; box-shadow: 0 10px 25px rgba(0,0,0,0.4);
         }
-        .panel-header { 
-            font-size: 14px; font-weight: 800; color: var(--primary); margin-bottom: 12px; 
-            display: flex; align-items: center; gap: 8px; border-bottom: 2px solid var(--border); padding-bottom: 8px; 
-            text-transform: uppercase; white-space: nowrap;
+        .action-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+        .action-title { font-size: 18px; font-weight: 900; }
+        .btn-back { background: #334155; color: white; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+
+        .form-label { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 6px; display: block; }
+        .pda-input {
+            width: 100%; padding: 16px; font-size: 18px; font-weight: 700; border-radius: 12px;
+            border: 2px solid var(--primary); background: var(--input-bg); color: var(--text-main); outline: none;
+        }
+        .pda-input:focus { box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.3); }
+        .pda-input-readonly {
+            background: #0f172a; border-color: var(--border); color: #38bdf8;
         }
 
-        /* FORM STYLING */
-        .form-group { margin-bottom: 10px; }
-        .form-group label { display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px; white-space: nowrap; }
-        .form-control { 
-            width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; 
-            font-size: 12px; outline: none; background: var(--input-bg); color: var(--text-main);
+        .submit-btn {
+            width: 100%; padding: 16px; border: none; border-radius: 12px; font-size: 16px; font-weight: 900;
+            color: white; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px;
         }
-        .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(249,115,22,0.25); }
-        
-        .scan-box {
-            width: 100%; padding: 12px; font-size: 15px; font-weight: bold;
-            border: 2px solid var(--primary); border-radius: 8px; background: var(--input-bg); text-align: center; color: var(--primary);
+
+        /* ALERT FEEDBACK */
+        .alert-banner {
+            padding: 14px; border-radius: 12px; font-size: 14px; font-weight: 800; text-align: center;
+            display: none; line-height: 1.4;
         }
-        .scan-box:focus { background: #020617; box-shadow: 0 0 0 3px rgba(249,115,22,0.3); }
+        .alert-success { background: #064e3b; color: #6ee7b7; border: 2px solid #10b981; }
+        .alert-danger { background: #7f1d1d; color: #fca5a5; border: 2px solid #ef4444; }
+        .alert-warning { background: #78350f; color: #fde68a; border: 2px solid #f59e0b; }
 
-        /* BUTTONS */
-        .btn {
-            padding: 8px 14px; border: none; border-radius: 6px; font-size: 12px;
-            font-weight: 700; cursor: pointer; transition: all 0.2s; display: inline-flex; 
-            align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+        /* INSIDE LIST RINGKAS */
+        .inside-section { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+        .inside-header { font-size: 13px; font-weight: 800; color: var(--primary); margin-bottom: 10px; text-transform: uppercase; display: flex; justify-content: space-between; }
+        .guest-list { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; }
+        .guest-item {
+            background: #0f172a; padding: 10px 12px; border-radius: 10px; border-left: 4px solid var(--success);
+            display: flex; justify-content: space-between; align-items: center; font-size: 13px;
         }
-        .btn-primary { background: var(--primary); color: white; }
-        .btn-primary:hover { background: var(--primary-dark); }
-        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
-        .btn-outline:hover { background: var(--border); }
-        .btn-success { background: var(--success); color: white; }
-        .btn-danger { background: var(--danger); color: white; }
-        .btn-sm { padding: 4px 8px; font-size: 11px; }
-
-        /* TABS & TABLES */
-        .tabs { display: flex; gap: 8px; border-bottom: 2px solid var(--border); margin-bottom: 12px; }
-        .tab-btn {
-            padding: 8px 14px; border: none; background: none; font-size: 12px; font-weight: 800;
-            color: var(--text-muted); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px;
-            white-space: nowrap;
-        }
-        .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
-
-        .table-responsive { overflow-x: auto; width: 100%; max-height: 580px; }
-        table { width: 100%; border-collapse: collapse; font-size: 12px; white-space: nowrap; }
-        th { 
-            background: #0f172a; color: var(--primary); font-weight: 800; text-transform: uppercase; 
-            padding: 10px 12px; text-align: left; position: sticky; top: 0; z-index: 10;
-            border-bottom: 2px solid var(--border); white-space: nowrap;
-        }
-        td { padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; white-space: nowrap; color: var(--text-main); }
-        tr:hover { background: #334155; }
-
-        /* BADGES */
-        .badge { padding: 3px 8px; border-radius: 12px; font-size: 10px; font-weight: 800; text-transform: uppercase; white-space: nowrap; }
-        .badge-emp { background: #0284c7; color: white; }
-        .badge-gst { background: #d97706; color: white; }
-        .badge-inside { background: #16a34a; color: white; }
-        .badge-out { background: #475569; color: white; }
-        .badge-warning { background: var(--danger); color: white; font-weight: 900; }
-
-        /* ALERTS & MODAL */
-        .alert { padding: 10px; border-radius: 8px; font-size: 12px; font-weight: 700; margin-top: 10px; display: none; text-align: center; }
-        .alert-success { background: #064e3b; color: #6ee7b7; border: 1px solid #047857; }
-        .alert-danger { background: #7f1d1d; color: #fca5a5; border: 1px solid #991b1b; }
-
-        .modal-overlay {
-            position: fixed; top:0; left:0; width:100%; height:100%;
-            background: rgba(15, 23, 42, 0.8); display:none; justify-content:center; align-items:center; z-index:10000;
-        }
-        .modal-card { background: var(--card-bg); border: 1px solid var(--border); width: 100%; max-width: 480px; padding: 20px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
-        
-        .email-chip { display: inline-flex; align-items: center; gap: 6px; background: #334155; padding: 4px 8px; border-radius: 12px; font-size: 11px; margin: 3px; }
-        .email-chip span { cursor: pointer; color: var(--danger); font-weight: bold; }
+        .guest-item-name { font-weight: 800; color: white; }
+        .guest-item-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
     </style>
 </head>
 <body>
@@ -166,324 +140,144 @@
     <!-- SCREEN LOGIN -->
     <div id="loginOverlay" class="login-overlay">
         <div class="login-card">
-            <h2>SPX EXPRESS</h2>
+            <h2>SPX EXPRESS PDA</h2>
             <p>Gate Control System Gudang</p>
             <form onsubmit="handleLogin(event)">
                 <div class="login-field">
                     <label>Username Operator</label>
-                    <input type="text" id="loginUser" required autofocus placeholder="Masukkan Username">
+                    <input type="text" id="loginUser" required placeholder="Contoh: security">
                 </div>
                 <div class="login-field">
                     <label>Password</label>
-                    <input type="password" id="loginPass" required placeholder="Masukkan Password">
+                    <input type="password" id="loginPass" required placeholder="••••••">
                 </div>
-                <button type="submit" class="btn btn-primary" style="width:100%; padding:12px;">LOGIN KE SISTEM</button>
+                <button type="submit" class="submit-btn" style="background: var(--primary);">MASUK PDA</button>
             </form>
         </div>
     </div>
 
-    <!-- MAIN APP SCREEN -->
+    <!-- MAIN PDA APP -->
     <div id="appScreen" style="display: none;">
         <div class="navbar">
             <div class="navbar-brand">
                 <div class="brand-logo">SPX</div>
-                <div class="brand-title">Gate Control System Gudang 🌐</div>
+                <div class="brand-title">Gate PDA</div>
             </div>
-            <div class="user-info">
-                <span class="user-badge" id="currentUserDisplay">🟢 Operator: -</span>
-                <button class="btn btn-outline btn-sm" onclick="handleLogout()">Logout</button>
-            </div>
-        </div>
-
-        <div class="main-container">
-            <!-- TOP WORKSPACE -->
-            <div class="top-grid">
-                <!-- SCANNER & CSV IMPORT -->
-                <div style="display:flex; flex-direction:column; gap:15px;">
-                    <div class="panel">
-                        <div class="panel-header">🎯 GATE SCANNER INPUT</div>
-                        <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 8px;">Arahkan kursor & tembak Barcode IMEI/SN:</p>
-                        <input type="text" id="scanInput" class="scan-box" placeholder="SCAN BARCODE DI SINI" autofocus onkeydown="handleScan(event)">
-                        <div id="alertBox" class="alert"></div>
-                    </div>
-
-                    <div class="panel">
-                        <div class="panel-header">📂 IMPORT / EXPORT DATA</div>
-                        <div style="display:flex; flex-direction:column; gap:10px;">
-                            <button type="button" class="btn btn-outline" onclick="downloadMasterTemplateCSV()" style="width:100%;">
-                                📄 Download Template CSV Master
-                            </button>
-                            
-                            <hr style="border:0; border-top:1px solid var(--border); margin:2px 0;">
-
-                            <div>
-                                <label style="font-size:11px; font-weight:bold; color:var(--text-muted);">Import Master Asset (CSV):</label>
-                                <input type="file" id="csvEmployee" accept=".csv" class="form-control" onchange="importMasterCSV('EMPLOYEE')">
-                            </div>
-                            
-                            <button class="btn btn-success" onclick="exportLogCSV()" style="width:100%;">
-                                📥 Export Log CSV
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- FORM INPUT MASTER & DASHBOARD RINGKAS -->
-                <div style="display:flex; flex-direction:column; gap:15px;">
-                    <div class="panel" style="padding: 12px 18px;">
-                        <div class="panel-header" style="margin-bottom: 8px; border:none; padding:0;">📊 RINGKASAN ASET & GUDANG</div>
-                        <div id="dashboardGrid" class="dashboard-grid"></div>
-                    </div>
-
-                    <div class="panel">
-                        <div class="panel-header">👤 REGISTRASI MASTER DATA ASET</div>
-                        <form id="guestForm" onsubmit="handleSaveGuest(event)">
-                            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;">
-                                <div class="form-group">
-                                    <label>ID Personel / NIK</label>
-                                    <input type="text" id="gId" class="form-control" placeholder="Contoh: GST-001" required>
-                                </div>
-                                <div class="form-group">
-                                    <label>Kategori (Type)</label>
-                                    <select id="gType" class="form-control" required>
-                                        <option value="EMPLOYEE">EMPLOYEE</option>
-                                        <option value="GUEST">GUEST</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <label>Nama Lengkap</label>
-                                    <input type="text" id="gName" class="form-control" placeholder="Nama Personel" required>
-                                </div>
-                            </div>
-
-                            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap:10px;">
-                                <div class="form-group">
-                                    <label>Perusahaan / Vendor</label>
-                                    <input type="text" id="gCompany" class="form-control" placeholder="PT / Instansi" required>
-                                </div>
-                                <div class="form-group">
-                                    <label>Jabatan / Position</label>
-                                    <input type="text" id="gPosition" class="form-control" placeholder="Kurir / Staff" required>
-                                </div>
-                                <div class="form-group">
-                                    <label>Asset Type</label>
-                                    <select id="gAssetType" class="form-control" required>
-                                        <option value="SMARTPHONE">SMARTPHONE</option>
-                                        <option value="LAPTOP">LAPTOP</option>
-                                        <option value="TABLET">TABLET</option>
-                                        <option value="SCANNER">SCANNER</option>
-                                        <option value="OTHER">OTHER</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <label>Merk / Model</label>
-                                    <input type="text" id="gMerkModel" class="form-control" placeholder="Thinkpad L14" required>
-                                </div>
-                            </div>
-
-                            <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:10px; align-items:end; margin-top:2px;">
-                                <div class="form-group" style="margin-bottom:0;">
-                                    <label>IMEI / Serial Number Asset</label>
-                                    <input type="text" id="gImei" class="form-control" placeholder="Scan/Ketik IMEI atau SN" required>
-                                </div>
-                                <button type="submit" class="btn btn-outline" style="width:100%;">Simpan Master</button>
-                                <button type="button" class="btn btn-primary" onclick="handleSaveGuestAndCheckIn()" style="width:100%;">Simpan & Check-In</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-
-            <!-- TABEL FULL WIDTH -->
-            <div class="panel" style="width: 100%;">
-                <div class="tabs">
-                    <button class="tab-btn active" onclick="switchTab('logTab', this)">📋 Log Activity Total</button>
-                    <button class="tab-btn" onclick="switchTab('insideTab', this)">🟢 Aset Di Dalam Gudang</button>
-                    <button class="tab-btn" id="masterTabBtn" onclick="switchTab('masterTab', this)">🗂️ Data Master Terdaftar</button>
-                    <button class="tab-btn" id="settingsTabBtn" onclick="switchTab('settingsTab', this)">⚙️ Settings Panel</button>
-                </div>
-
-                <!-- LOG TAB -->
-                <div id="logTab" class="tab-content">
-                    <div class="table-responsive">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Type</th>
-                                    <th>Nama Lengkap</th>
-                                    <th>Perusahaan</th>
-                                    <th>Position</th>
-                                    <th>Asset Type</th>
-                                    <th>Merk / Model</th>
-                                    <th>IMEI / Serial Number</th>
-                                    <th>Waktu Check In</th>
-                                    <th>Waktu Check Out</th>
-                                    <th>Durasi</th>
-                                    <th>Scanned By</th>
-                                </tr>
-                            </thead>
-                            <tbody id="logBody"></tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- INSIDE TAB -->
-                <div id="insideTab" class="tab-content" style="display:none;">
-                    <div class="table-responsive">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Type</th>
-                                    <th>Nama Lengkap</th>
-                                    <th>Perusahaan</th>
-                                    <th>Asset Type</th>
-                                    <th>Merk / Model</th>
-                                    <th>IMEI / Serial Number</th>
-                                    <th>Waktu Masuk</th>
-                                    <th>Durasi Berjalan</th>
-                                    <th>Scanned By</th>
-                                </tr>
-                            </thead>
-                            <tbody id="insideBody"></tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- MASTER DATA TAB -->
-                <div id="masterTab" class="tab-content" style="display:none;">
-                    <div class="table-responsive">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Category</th>
-                                    <th>Nama Lengkap</th>
-                                    <th>Company</th>
-                                    <th>Position</th>
-                                    <th>Asset Type</th>
-                                    <th>Merk / Model</th>
-                                    <th>IMEI / Serial Number</th>
-                                    <th style="text-align:center;">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="masterBody"></tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- SETTINGS TAB -->
-                <div id="settingsTab" class="tab-content" style="display:none;">
-                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
-                        <!-- PENGATURAN AMBANG BATAS OVERDUE -->
-                        <div class="panel" style="background:#0f172a;">
-                            <div class="panel-header">⏱️ AMBANG BATAS WAKTU OVERDUE</div>
-                            <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">Atur batas durasi aset berada di dalam area gudang sebelum alarm & email peringatan terpicu:</p>
-                            <div style="display:flex; gap:10px; align-items:center;">
-                                <input type="number" id="settingOverdueHours" class="form-control" style="width:120px;" min="1" max="72">
-                                <span style="font-size:13px; font-weight:bold;">Jam</span>
-                                <button class="btn btn-primary btn-sm" onclick="saveOverdueSetting()">Simpan Batas Waktu</button>
-                            </div>
-                        </div>
-
-                        <!-- MANAJEMEN PENERIMA EMAIL NOTIFIKASI -->
-                        <div class="panel" style="background:#0f172a;">
-                            <div class="panel-header">📧 PENERIMA EMAIL ALARM OVERDUE</div>
-                            <p style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">Daftar email yang akan menerima laporan jika aset melebihi batas waktu:</p>
-                            <div id="emailChipsContainer" style="margin-bottom:12px; min-height:40px;"></div>
-                            <div style="display:flex; gap:8px;">
-                                <input type="email" id="newEmailInput" class="form-control" placeholder="Tambah email baru...">
-                                <button class="btn btn-success btn-sm" onclick="addNotificationEmail()">+ Tambah</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+                <span id="currentUserDisplay" style="font-size:12px; color:#22c55e; font-weight:700;">● -</span>
+                <button class="btn-logout" onclick="handleLogout()">Keluar</button>
             </div>
         </div>
-    </div>
 
-    <!-- MODAL EDIT MASTER -->
-    <div id="editModal" class="modal-overlay">
-        <div class="modal-card">
-            <div class="panel-header" style="justify-content:space-between;">
-                <span>✏️ Edit Master Data Asset</span>
-                <span style="cursor:pointer;" onclick="closeEditModal()">✖</span>
+        <div class="pda-container">
+            <!-- ALERT BANNER -->
+            <div id="alertBox" class="alert-banner"></div>
+
+            <!-- STATUS RINGKAS -->
+            <div class="status-strip">
+                <div class="status-item">
+                    <span class="status-label">Di Dalam Gudang</span>
+                    <span class="status-val" id="insideCount">0 Orang</span>
+                </div>
+                <div class="status-item" style="text-align:right;">
+                    <span class="status-label">Total Guest Terdaftar</span>
+                    <span class="status-val" style="color:#38bdf8;" id="guestCount">0 Guest</span>
+                </div>
             </div>
-            <form onsubmit="handleSaveEditMaster(event)">
-                <input type="hidden" id="editOriginalImei">
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
-                    <div class="form-group">
-                        <label>ID Karyawan / Guest</label>
-                        <input type="text" id="editId" class="form-control" required>
+
+            <!-- 1. HOME MENU (PILIHAN AWAL) -->
+            <div id="homeView" class="menu-grid">
+                <button class="big-btn big-btn-in" onclick="openView('checkinView')">
+                    <div>
+                        <span class="big-btn-title">CHECK IN</span>
+                        <span class="big-btn-sub">Sudah pernah daftar / punya email terdaftar</span>
                     </div>
-                    <div class="form-group">
-                        <label>Kategori (Type)</label>
-                        <select id="editType" class="form-control" required>
-                            <option value="EMPLOYEE">EMPLOYEE</option>
-                            <option value="GUEST">GUEST</option>
-                        </select>
+                    <span class="big-btn-icon">📥</span>
+                </button>
+
+                <button class="big-btn big-btn-new" onclick="openNewGuestView()">
+                    <div>
+                        <span class="big-btn-title">+ NEW GUEST</span>
+                        <span class="big-btn-sub">Tamu baru pertama kali masuk gudang</span>
                     </div>
-                </div>
-                <div class="form-group">
-                    <label>Nama Lengkap</label>
-                    <input type="text" id="editName" class="form-control" required>
-                </div>
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
-                    <div class="form-group">
-                        <label>Perusahaan / Company</label>
-                        <input type="text" id="editCompany" class="form-control" required>
+                    <span class="big-btn-icon">🆕</span>
+                </button>
+
+                <button class="big-btn big-btn-out" onclick="openView('checkoutView')">
+                    <div>
+                        <span class="big-btn-title">CHECK OUT</span>
+                        <span class="big-btn-sub">Scan keluar area gudang</span>
                     </div>
-                    <div class="form-group">
-                        <label>Jabatan / Position</label>
-                        <input type="text" id="editPosition" class="form-control" required>
-                    </div>
+                    <span class="big-btn-icon">📤</span>
+                </button>
+            </div>
+
+            <!-- 2. VIEW CHECK IN (SUDAH TERDAFTAR) -->
+            <div id="checkinView" class="action-card">
+                <div class="action-header">
+                    <span class="action-title" style="color: #22c55e;">📥 SCAN CHECK IN</span>
+                    <button class="btn-back" onclick="goHome()">⬅ Kembali</button>
                 </div>
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
-                    <div class="form-group">
-                        <label>Asset Type</label>
-                        <select id="editAssetType" class="form-control" required>
-                            <option value="SMARTPHONE">SMARTPHONE</option>
-                            <option value="LAPTOP">LAPTOP</option>
-                            <option value="TABLET">TABLET</option>
-                            <option value="SCANNER">SCANNER</option>
-                            <option value="OTHER">OTHER</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Merk / Model</label>
-                        <input type="text" id="editMerkModel" class="form-control" required>
-                    </div>
+                <p style="font-size:13px; color:var(--text-muted);">Arahkan scanner PDA ke barcode Email / QR / IMEI tamu yang sudah terdaftar:</p>
+                <div>
+                    <label class="form-label">Scan Email / Barcode</label>
+                    <input type="text" id="scanInInput" class="pda-input" placeholder="Scan di sini..." onkeydown="handleCheckInEnter(event)">
                 </div>
-                <div class="form-group">
-                    <label>IMEI / Serial Number</label>
-                    <input type="text" id="editImei" class="form-control" required>
+                <button class="submit-btn" style="background: var(--success);" onclick="submitCheckIn()">PROSES CHECK IN</button>
+            </div>
+
+            <!-- 3. VIEW NEW GUEST (OTOMATIS GUEST KE-N + SCAN EMAIL) -->
+            <div id="newGuestView" class="action-card">
+                <div class="action-header">
+                    <span class="action-title" style="color: var(--primary);">🆕 NEW GUEST & CHECK IN</span>
+                    <button class="btn-back" onclick="goHome()">⬅ Kembali</button>
                 </div>
-                <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:15px;">
-                    <button type="button" class="btn btn-outline btn-sm" onclick="closeEditModal()">Batal</button>
-                    <button type="submit" class="btn btn-primary btn-sm">Simpan Perubahan</button>
+                
+                <div>
+                    <label class="form-label">Nama Tamu (Otomatis)</label>
+                    <input type="text" id="autoGuestName" class="pda-input pda-input-readonly" readonly>
+                    <input type="hidden" id="autoGuestId">
                 </div>
-            </form>
+
+                <div>
+                    <label class="form-label">Scan Barcode Email / QR Tamu</label>
+                    <input type="text" id="newGuestEmailInput" class="pda-input" placeholder="Tembak barcode email..." onkeydown="handleNewGuestEnter(event)">
+                </div>
+
+                <button class="submit-btn" style="background: var(--primary);" onclick="submitNewGuestAndCheckIn()">SIMPAN & LANGSUNG CHECK IN</button>
+            </div>
+
+            <!-- 4. VIEW CHECK OUT -->
+            <div id="checkoutView" class="action-card">
+                <div class="action-header">
+                    <span class="action-title" style="color: #ef4444;">📤 SCAN CHECK OUT</span>
+                    <button class="btn-back" onclick="goHome()">⬅ Kembali</button>
+                </div>
+                <p style="font-size:13px; color:var(--text-muted);">Tembak barcode Email / QR / IMEI tamu yang akan keluar gudang:</p>
+                <div>
+                    <label class="form-label">Scan Email / Barcode</label>
+                    <input type="text" id="scanOutInput" class="pda-input" style="border-color: var(--danger);" placeholder="Scan di sini..." onkeydown="handleCheckOutEnter(event)">
+                </div>
+                <button class="submit-btn" style="background: var(--danger);" onclick="submitCheckOut()">PROSES CHECK OUT</button>
+            </div>
+
+            <!-- DAFTAR TAMU DI DALAM GUDANG (LIVE) -->
+            <div class="inside-section">
+                <div class="inside-header">
+                    <span>🟢 Sedang Di Dalam Gudang</span>
+                    <span id="insideBadge">0</span>
+                </div>
+                <div id="insideListContainer" class="guest-list">
+                    <div style="text-align:center; color:var(--text-muted); font-size:12px; padding:10px;">Memuat data...</div>
+                </div>
+            </div>
         </div>
     </div>
 
     <script>
         const SUPABASE_URL = "https://ykhgxrhakjuyykdcfvwg.supabase.co";
         const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlraGd4cmhha2p1eXlrZGNmdndnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk5OTEwMjgsImV4cCI6MjEwNTU2NzAyOH0.NUxtipbPwDwCyJ1N8uPISm0dnPR1YBJFKdopw_DpBA4";
-        
         const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-        // CONFIG EMAILJS
-        const EMAILJS_PUBLIC_KEY = "qMEqZkQ2YEoOUyUMO"; 
-        const EMAILJS_SERVICE_ID = "service_6xm1ebp";
-        const EMAILJS_TEMPLATE_ID = "template_epga2yo";
-
-        if (typeof emailjs !== 'undefined') {
-            emailjs.init(EMAILJS_PUBLIC_KEY);
-        }
-
-        let targetEmails = [];
-        let overdueHoursLimit = 12;
 
         const VALID_USERS = {
             'Ops342': '#Cakung3',
@@ -492,9 +286,8 @@
 
         let masterData = [];
         let logActivity = [];
-        let notifiedImeis = new Set();
 
-        // FUNGSI SUARA WEB AUDIO API
+        // SOUND EFFECTS PDA
         function playSound(type) {
             try {
                 let AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -502,77 +295,52 @@
                 let ctx = new AudioContext();
 
                 if (type === 'success_in') {
-                    // Check-In (Beep-Beep Tinggi)
                     let osc1 = ctx.createOscillator();
                     let gain1 = ctx.createGain();
-                    osc1.type = 'sine';
-                    osc1.frequency.setValueAtTime(880, ctx.currentTime);
+                    osc1.type = 'sine'; osc1.frequency.setValueAtTime(880, ctx.currentTime);
                     gain1.gain.setValueAtTime(0.5, ctx.currentTime);
-                    osc1.connect(gain1);
-                    gain1.connect(ctx.destination);
-                    osc1.start();
-                    osc1.stop(ctx.currentTime + 0.1);
+                    osc1.connect(gain1); gain1.connect(ctx.destination);
+                    osc1.start(); osc1.stop(ctx.currentTime + 0.1);
 
                     setTimeout(() => {
                         let osc2 = ctx.createOscillator();
                         let gain2 = ctx.createGain();
-                        osc2.type = 'sine';
-                        osc2.frequency.setValueAtTime(1760, ctx.currentTime);
+                        osc2.type = 'sine'; osc2.frequency.setValueAtTime(1760, ctx.currentTime);
                         gain2.gain.setValueAtTime(0.5, ctx.currentTime);
-                        osc2.connect(gain2);
-                        gain2.connect(ctx.destination);
-                        osc2.start();
-                        osc2.stop(ctx.currentTime + 0.15);
+                        osc2.connect(gain2); gain2.connect(ctx.destination);
+                        osc2.start(); osc2.stop(ctx.currentTime + 0.15);
                     }, 100);
-
                 } else if (type === 'success_out') {
-                    // Check-Out (Beep Tunggal)
                     let osc = ctx.createOscillator();
                     let gain = ctx.createGain();
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+                    osc.type = 'triangle'; osc.frequency.setValueAtTime(523.25, ctx.currentTime);
                     gain.gain.setValueAtTime(0.5, ctx.currentTime);
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start();
-                    osc.stop(ctx.currentTime + 0.25);
-
+                    osc.connect(gain); gain.connect(ctx.destination);
+                    osc.start(); osc.stop(ctx.currentTime + 0.25);
                 } else if (type === 'error') {
-                    // ERROR / UNKNOWN / GAGAL ("DENGDOT" Heavy Bass)
                     let oscDeng = ctx.createOscillator();
                     let gainDeng = ctx.createGain();
-                    oscDeng.type = 'sawtooth';
-                    oscDeng.frequency.setValueAtTime(130, ctx.currentTime);
+                    oscDeng.type = 'sawtooth'; oscDeng.frequency.setValueAtTime(130, ctx.currentTime);
                     gainDeng.gain.setValueAtTime(0.9, ctx.currentTime);
-                    oscDeng.connect(gainDeng);
-                    gainDeng.connect(ctx.destination);
-                    oscDeng.start();
-                    oscDeng.stop(ctx.currentTime + 0.2);
+                    oscDeng.connect(gainDeng); gainDeng.connect(ctx.destination);
+                    oscDeng.start(); oscDeng.stop(ctx.currentTime + 0.2);
 
                     setTimeout(() => {
                         let oscDot = ctx.createOscillator();
                         let gainDot = ctx.createGain();
-                        oscDot.type = 'sawtooth';
-                        oscDot.frequency.setValueAtTime(75, ctx.currentTime);
+                        oscDot.type = 'sawtooth'; oscDot.frequency.setValueAtTime(75, ctx.currentTime);
                         gainDot.gain.setValueAtTime(1.0, ctx.currentTime);
-                        oscDot.connect(gainDot);
-                        gainDot.connect(ctx.destination);
-                        oscDot.start();
-                        oscDot.stop(ctx.currentTime + 0.35);
+                        oscDot.connect(gainDot); gainDot.connect(ctx.destination);
+                        oscDot.start(); oscDot.stop(ctx.currentTime + 0.35);
                     }, 180);
                 }
-            } catch (e) {
-                console.error("Audio error:", e);
-            }
+            } catch (e) { console.error(e); }
         }
 
         window.onload = function() {
             let activeUser = sessionStorage.getItem('currentUser');
             if (sessionStorage.getItem('isLoggedIn') === 'true' && activeUser) {
                 showAppScreen(activeUser);
-            } else {
-                document.getElementById('loginOverlay').style.display = 'flex';
-                document.getElementById('appScreen').style.display = 'none';
             }
         };
 
@@ -580,7 +348,6 @@
             e.preventDefault();
             let u = document.getElementById('loginUser').value.trim();
             let p = document.getElementById('loginPass').value.trim();
-
             if (VALID_USERS[u] && VALID_USERS[u] === p) {
                 sessionStorage.setItem('isLoggedIn', 'true');
                 sessionStorage.setItem('currentUser', u);
@@ -591,177 +358,179 @@
         }
 
         function handleLogout() {
-            sessionStorage.removeItem('isLoggedIn');
-            sessionStorage.removeItem('currentUser');
+            sessionStorage.clear();
             location.reload();
         }
 
         async function showAppScreen(username) {
             document.getElementById('loginOverlay').style.display = 'none';
             document.getElementById('appScreen').style.display = 'block';
-            document.getElementById('currentUserDisplay').innerText = `🟢 Operator: ${username}`;
-
-            let masterTabBtn = document.getElementById('masterTabBtn');
-            let settingsTabBtn = document.getElementById('settingsTabBtn');
-
-            if (username.toLowerCase() === 'security') {
-                masterTabBtn.style.display = 'none';
-                settingsTabBtn.style.display = 'none';
-            } else {
-                masterTabBtn.style.display = 'inline-block';
-                settingsTabBtn.style.display = 'inline-block';
-            }
-            
-            await fetchSettingsFromSupabase();
+            document.getElementById('currentUserDisplay').innerText = `● ${username}`;
             await fetchAllDataFromSupabase();
             listenRealtimeChanges();
-            focusScanner();
-        }
-
-        async function fetchSettingsFromSupabase() {
-            let resLimit = await db.from('system_settings').select('*').eq('key', 'overdue_hours').single();
-            if (resLimit.data) {
-                overdueHoursLimit = parseFloat(resLimit.data.value) || 12;
-                document.getElementById('settingOverdueHours').value = overdueHoursLimit;
-            }
-
-            let resEmails = await db.from('notification_emails').select('*');
-            if (resEmails.data) {
-                targetEmails = resEmails.data.map(e => e.email);
-                renderEmailChips();
-            }
-        }
-
-        function renderEmailChips() {
-            let container = document.getElementById('emailChipsContainer');
-            container.innerHTML = '';
-            targetEmails.forEach(email => {
-                let chip = document.createElement('div');
-                chip.className = 'email-chip';
-                chip.innerHTML = `${email} <span onclick="removeNotificationEmail('${email}')">✖</span>`;
-                container.appendChild(chip);
-            });
-        }
-
-        async function saveOverdueSetting() {
-            let val = document.getElementById('settingOverdueHours').value;
-            if (!val || val <= 0) return alert('Masukkan batas jam yang valid!');
-            await db.from('system_settings').upsert({ key: 'overdue_hours', value: val });
-            overdueHoursLimit = parseFloat(val);
-            showAlert('✅ Batas waktu overdue berhasil diperbarui!', 'success');
-            renderAllTables();
-        }
-
-        async function addNotificationEmail() {
-            let email = document.getElementById('newEmailInput').value.trim();
-            if (!email || !email.includes('@')) return alert('Masukkan email yang valid!');
-            let { error } = await db.from('notification_emails').insert({ email: email });
-            if (error) {
-                alert('Gagal menambah email: ' + error.message);
-            } else {
-                document.getElementById('newEmailInput').value = '';
-                await fetchSettingsFromSupabase();
-                showAlert('✅ Email penerima alarm ditambahkan!', 'success');
-            }
-        }
-
-        async function removeNotificationEmail(email) {
-            if (confirm(`Hapus ${email} dari daftar penerima alarm?`)) {
-                await db.from('notification_emails').delete().eq('email', email);
-                await fetchSettingsFromSupabase();
-                showAlert('🗑️ Email penerima dihapus', 'danger');
-            }
         }
 
         async function fetchAllDataFromSupabase() {
             let resMaster = await db.from('master_data').select('*');
-            if(resMaster.data) {
-                masterData = resMaster.data.map(m => ({
-                    id: m.id, type: m.type, name: m.name, company: m.company,
-                    position: m.position, assetType: m.asset_type, merkModel: m.merk_model, imei: m.imei
-                }));
+            if (resMaster.data) {
+                masterData = resMaster.data;
             }
 
             let resLog = await db.from('log_activity').select('*').order('id_log', { ascending: false });
-            if(resLog.data) {
-                logActivity = resLog.data.map(l => ({
-                    id_log: l.id_log, id: l.id, type: l.type, name: l.name, company: l.company,
-                    position: l.position, assetType: l.asset_type, merkModel: l.merk_model, imei: l.imei,
-                    checkIn: l.check_in, checkInRaw: l.check_in_raw, checkOut: l.check_out, duration: l.duration,
-                    scannedBy: l.scanned_by || '-'
-                }));
+            if (resLog.data) {
+                logActivity = resLog.data;
             }
-            renderAllTables();
-            checkAndTriggerOverdueAlerts();
+            updatePdaUI();
         }
 
         function listenRealtimeChanges() {
-            db.channel('custom-all-channel')
+            db.channel('pda-realtime')
             .on('postgres_changes', { event: '*', schema: 'public', table: 'master_data' }, () => fetchAllDataFromSupabase())
             .on('postgres_changes', { event: '*', schema: 'public', table: 'log_activity' }, () => fetchAllDataFromSupabase())
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'system_settings' }, () => fetchSettingsFromSupabase())
-            .on('postgres_changes', { event: '*', schema: 'public', table: 'notification_emails' }, () => fetchSettingsFromSupabase())
             .subscribe();
         }
 
-        function focusScanner() {
+        // NAVIGASI LAYAR PDA
+        function goHome() {
+            document.getElementById('homeView').style.display = 'flex';
+            document.getElementById('checkinView').style.display = 'none';
+            document.getElementById('newGuestView').style.display = 'none';
+            document.getElementById('checkoutView').style.display = 'none';
+        }
+
+        function openView(viewId) {
+            document.getElementById('homeView').style.display = 'none';
+            document.getElementById('checkinView').style.display = 'none';
+            document.getElementById('newGuestView').style.display = 'none';
+            document.getElementById('checkoutView').style.display = 'none';
+
+            document.getElementById(viewId).style.display = 'flex';
+
             setTimeout(() => {
-                let el = document.getElementById('scanInput');
-                if (el) el.focus();
-            }, 200);
-        }
-
-        function handleScan(event) {
-            if (event.key === 'Enter') {
-                let code = document.getElementById('scanInput').value.trim();
-                document.getElementById('scanInput').value = '';
-                if (!code) return;
-                processScanCode(code);
-            }
-        }
-
-        async function processScanCode(code) {
-            let now = new Date();
-            let timeString = now.toLocaleString('id-ID');
-            let currentOperator = sessionStorage.getItem('currentUser') || 'Unknown';
-
-            let user = masterData.find(item => item.imei === code);
-            let activeLog = logActivity.find(item => item.imei === code && item.checkOut === '-');
-
-            if (activeLog) {
-                let checkInTime = new Date(activeLog.checkInRaw);
-                let durationMs = now - checkInTime;
-                let minutes = Math.floor(durationMs / 60000);
-                let hours = Math.floor(minutes / 60);
-                minutes = minutes % 60;
-                let durationStr = `${hours}j ${minutes}m`;
-
-                let { error } = await db.from('log_activity')
-                    .update({ 
-                        check_out: timeString, 
-                        duration: durationStr,
-                        scanned_by: currentOperator 
-                    })
-                    .eq('id_log', activeLog.id_log);
-
-                if (error) {
-                    playSound('error');
-                    showAlert(`❌ Gagal Check Out: ${error.message}`, 'danger');
-                    return;
+                if (viewId === 'checkinView') {
+                    let el = document.getElementById('scanInInput');
+                    el.value = ''; el.focus();
+                } else if (viewId === 'checkoutView') {
+                    let el = document.getElementById('scanOutInput');
+                    el.value = ''; el.focus();
                 }
+            }, 100);
+        }
 
-                playSound('success_out');
-                showAlert(`🔴 CHECK OUT: ${activeLog.name} (${code}) by ${currentOperator}`, 'danger');
-                await fetchAllDataFromSupabase();
-                return;
-            } 
+        // HITUNG OTOMATIS GUEST BERIKUTNYA (MISAL SUDAH ADA 5 -> GUEST 6)
+        function getNextGuestNumber() {
+            let guests = masterData.filter(m => (m.type || '').toUpperCase() === 'GUEST');
+            let maxNum = guests.length;
 
+            // Cek juga angka terbesar dari nama "Guest X" jika ada yang terhapus
+            guests.forEach(g => {
+                let match = (g.name || '').match(/guest\s*(\d+)/i);
+                if (match) {
+                    let num = parseInt(match[1], 10);
+                    if (num > maxNum) maxNum = num;
+                }
+            });
+
+            return maxNum + 1;
+        }
+
+        function openNewGuestView() {
+            let nextNum = getNextGuestNumber();
+            let padded = String(nextNum).padStart(3, '0');
+            
+            document.getElementById('autoGuestName').value = `Guest ${nextNum}`;
+            document.getElementById('autoGuestId').value = `GST-${padded}`;
+
+            openView('newGuestView');
+            setTimeout(() => {
+                let el = document.getElementById('newGuestEmailInput');
+                el.value = '';
+                el.focus();
+            }, 100);
+        }
+
+        // HANDLER ENTER DARI BARCODE SCANNER PDA
+        function handleCheckInEnter(e) { if (e.key === 'Enter') { e.preventDefault(); submitCheckIn(); } }
+        function handleNewGuestEnter(e) { if (e.key === 'Enter') { e.preventDefault(); submitNewGuestAndCheckIn(); } }
+        function handleCheckOutEnter(e) { if (e.key === 'Enter') { e.preventDefault(); submitCheckOut(); } }
+
+        // 1. PROSES CHECK IN (TAMU LAMA / TERDAFTAR)
+        async function submitCheckIn() {
+            let code = document.getElementById('scanInInput').value.trim();
+            if (!code) return;
+
+            // Cek apakah sudah terdaftar (case-insensitive untuk email)
+            let user = masterData.find(item => (item.imei || '').toLowerCase() === code.toLowerCase());
             if (!user) {
                 playSound('error');
-                showAlert(`⚠️ ASET/IMEI UNKNOWN! Silakan daftarkan di form dulu. (${code})`, 'danger');
-                document.getElementById('gImei').value = code;
+                showAlert(`⚠️ EMAIL/BARCODE BELUM TERDAFTAR!\n(${code})\nSilakan pilih menu "+ NEW GUEST".`, 'warning');
+                document.getElementById('scanInInput').value = '';
                 return;
             }
+
+            // Cek apakah sedang di dalam (belum check out)
+            let alreadyInside = logActivity.find(item => (item.imei || '').toLowerCase() === code.toLowerCase() && item.check_out === '-');
+            if (alreadyInside) {
+                playSound('error');
+                showAlert(`⚠️ ${user.name} (${code}) SUDAH CHECK IN dan belum Check Out!`, 'danger');
+                document.getElementById('scanInInput').value = '';
+                return;
+            }
+
+            await executeCheckInDB(user);
+            document.getElementById('scanInInput').value = '';
+            goHome();
+        }
+
+        // 2. PROSES NEW GUEST + AUTO CHECK IN
+        async function submitNewGuestAndCheckIn() {
+            let emailCode = document.getElementById('newGuestEmailInput').value.trim();
+            let guestName = document.getElementById('autoGuestName').value.trim();
+            let guestId = document.getElementById('autoGuestId').value.trim();
+
+            if (!emailCode) {
+                playSound('error');
+                showAlert('⚠️ Scan atau ketik Email terlebih dahulu!', 'danger');
+                return;
+            }
+
+            // Cek kalau ternyata email sudah pernah terdaftar sebelumnya
+            let existingUser = masterData.find(item => (item.imei || '').toLowerCase() === emailCode.toLowerCase());
+            if (existingUser) {
+                playSound('error');
+                showAlert(`⚠️ Email ini sudah terdaftar sebagai "${existingUser.name}"! Gunakan menu CHECK IN biasa.`, 'warning');
+                document.getElementById('newGuestEmailInput').value = '';
+                return;
+            }
+
+            let newMaster = {
+                id: guestId,
+                type: 'GUEST',
+                name: guestName,
+                company: 'Guest / Tamu',
+                position: 'Visitor',
+                asset_type: 'EMAIL / QR',
+                merk_model: '-',
+                imei: emailCode
+            };
+
+            let { error } = await db.from('master_data').upsert(newMaster);
+            if (error) {
+                playSound('error');
+                showAlert(`❌ Gagal menyimpan Guest baru: ${error.message}`, 'danger');
+                return;
+            }
+
+            // Langsung sekalian Check-In
+            await executeCheckInDB(newMaster);
+            document.getElementById('newGuestEmailInput').value = '';
+            goHome();
+        }
+
+        async function executeCheckInDB(user) {
+            let now = new Date();
+            let timeString = now.toLocaleString('id-ID');
+            let currentOperator = sessionStorage.getItem('currentUser') || 'PDA';
 
             let { error } = await db.from('log_activity').insert({
                 id: user.id,
@@ -769,9 +538,9 @@
                 name: user.name,
                 company: user.company,
                 position: user.position,
-                asset_type: user.assetType || 'OTHER',
-                merk_model: user.merkModel,
-                imei: code,
+                asset_type: user.asset_type || 'EMAIL / QR',
+                merk_model: user.merk_model || '-',
+                imei: user.imei,
                 check_in: timeString,
                 check_in_raw: now.toISOString(),
                 check_out: '-',
@@ -786,401 +555,92 @@
             }
 
             playSound('success_in');
-            showAlert(`🟢 CHECK IN: ${user.name} (${code}) by ${currentOperator}`, 'success');
+            showAlert(`🟢 BERHASIL CHECK IN!\n${user.name} (${user.imei})`, 'success');
             await fetchAllDataFromSupabase();
         }
 
-        async function saveGuestToMaster() {
-            let itemData = {
-                id: document.getElementById('gId').value.trim(),
-                type: document.getElementById('gType').value,
-                name: document.getElementById('gName').value.trim(),
-                company: document.getElementById('gCompany').value.trim(),
-                position: document.getElementById('gPosition').value.trim(),
-                asset_type: document.getElementById('gAssetType').value,
-                merk_model: document.getElementById('gMerkModel').value.trim(),
-                imei: document.getElementById('gImei').value.trim()
-            };
+        // 3. PROSES CHECK OUT
+        async function submitCheckOut() {
+            let code = document.getElementById('scanOutInput').value.trim();
+            if (!code) return;
 
-            await db.from('master_data').upsert(itemData);
-        }
-
-        async function handleSaveGuest(e) {
-            e.preventDefault();
-            await saveGuestToMaster();
-            showAlert('✅ Master Data Berhasil Disimpan!', 'success');
-            document.getElementById('guestForm').reset();
-        }
-
-        async function handleSaveGuestAndCheckIn() {
-            let imei = document.getElementById('gImei').value.trim();
-            if (!imei) { alert('Tolong isi IMEI / SN!'); return; }
-            await saveGuestToMaster();
-            await processScanCode(imei);
-            document.getElementById('guestForm').reset();
-        }
-
-        function openEditModal(imei) {
-            let currentUser = sessionStorage.getItem('currentUser');
-            if (currentUser !== 'Ops342') {
-                alert('Akses Ditolak! Hanya Ops342 (Super Admin) yang dapat mengubah data master.');
+            let activeLog = logActivity.find(item => (item.imei || '').toLowerCase() === code.toLowerCase() && item.check_out === '-');
+            if (!activeLog) {
+                playSound('error');
+                showAlert(`❌ DATA TIDAK DITEMUKAN DI DALAM GUDANG!\n(${code}) belum Check In atau sudah Check Out.`, 'danger');
+                document.getElementById('scanOutInput').value = '';
                 return;
             }
 
-            let item = masterData.find(x => x.imei === imei);
-            if (!item) return;
-
-            document.getElementById('editOriginalImei').value = item.imei;
-            document.getElementById('editId').value = item.id;
-            document.getElementById('editType').value = item.type || 'GUEST';
-            document.getElementById('editName').value = item.name;
-            document.getElementById('editCompany').value = item.company;
-            document.getElementById('editPosition').value = item.position;
-            document.getElementById('editAssetType').value = item.assetType || 'OTHER';
-            document.getElementById('editMerkModel').value = item.merkModel;
-            document.getElementById('editImei').value = item.imei;
-
-            document.getElementById('editModal').style.display = 'flex';
-        }
-
-        function closeEditModal() {
-            document.getElementById('editModal').style.display = 'none';
-        }
-
-        async function handleSaveEditMaster(e) {
-            e.preventDefault();
-            let origImei = document.getElementById('editOriginalImei').value;
-            
-            let updatedData = {
-                id: document.getElementById('editId').value.trim(),
-                type: document.getElementById('editType').value,
-                name: document.getElementById('editName').value.trim(),
-                company: document.getElementById('editCompany').value.trim(),
-                position: document.getElementById('editPosition').value.trim(),
-                asset_type: document.getElementById('editAssetType').value,
-                merk_model: document.getElementById('editMerkModel').value.trim(),
-                imei: document.getElementById('editImei').value.trim()
-            };
-
-            if (origImei !== updatedData.imei) {
-                await db.from('master_data').delete().eq('imei', origImei);
-            }
-
-            await db.from('master_data').upsert(updatedData);
-            closeEditModal();
-            showAlert('✅ Edit Master Berhasil!', 'success');
-        }
-
-        async function deleteMaster(imei) {
-            let currentUser = sessionStorage.getItem('currentUser');
-            if (currentUser !== 'Ops342') {
-                alert('Akses Ditolak! Hanya Ops342 (Super Admin) yang dapat menghapus data master.');
-                return;
-            }
-
-            if (confirm('Yakin hapus data master ini?')) {
-                await db.from('master_data').delete().eq('imei', imei);
-                showAlert('🗑️ Master Data Terhapus', 'danger');
-            }
-        }
-
-        function calculateHoursDifference(checkInRaw) {
-            if (!checkInRaw) return 0;
-            let start = new Date(checkInRaw);
             let now = new Date();
-            let durationMs = now - start;
-            return durationMs / (1000 * 60 * 60);
-        }
+            let timeString = now.toLocaleString('id-ID');
+            let currentOperator = sessionStorage.getItem('currentUser') || 'PDA';
 
-        function calculateRunningDuration(checkInRaw) {
-            if (!checkInRaw) return '-';
-            let start = new Date(checkInRaw);
-            let now = new Date();
-            let durationMs = now - start;
-            let minutes = Math.floor(durationMs / 60000);
+            let checkInTime = new Date(activeLog.check_in_raw);
+            let durationMs = now - checkInTime;
+            let minutes = Math.max(0, Math.floor(durationMs / 60000));
             let hours = Math.floor(minutes / 60);
             minutes = minutes % 60;
-            return `⏳ ${hours}j ${minutes}m`;
-        }
+            let durationStr = `${hours}j ${minutes}m`;
 
-        function checkAndTriggerOverdueAlerts() {
-            let insideAssets = logActivity.filter(item => item.checkOut === '-');
+            let { error } = await db.from('log_activity')
+                .update({
+                    check_out: timeString,
+                    duration: durationStr,
+                    scanned_by: currentOperator
+                })
+                .eq('id_log', activeLog.id_log);
 
-            insideAssets.forEach(item => {
-                let hoursPassed = calculateHoursDifference(item.checkInRaw);
-                
-                if (hoursPassed >= overdueHoursLimit && !notifiedImeis.has(item.imei)) {
-                    notifiedImeis.add(item.imei);
-                    sendWarningEmail(item, calculateRunningDuration(item.checkInRaw));
-                }
-            });
-        }
-
-        function sendWarningEmail(asset, durationFormatted) {
-            let emailSubject = `⚠️ WARNING ASET OVERDUE (>${overdueHoursLimit} JAM) - ${asset.name} (${asset.imei})`;
-            let emailMessage = `
-WARNING: TERDETEKSI ASET MELEBIHI DURASI ${overdueHoursLimit} JAM DI DALAM GUDANG!
-
-Detail Log Aset:
-------------------------------------------
-ID / NIK         : ${asset.id}
-Kategori         : ${asset.type}
-Nama Personel    : ${asset.name}
-Perusahaan       : ${asset.company}
-Jabatan          : ${asset.position}
-Kategori Aset    : ${asset.assetType}
-Merk / Model     : ${asset.merkModel}
-IMEI / SN Barcode: ${asset.imei}
-Waktu Check-In   : ${asset.checkIn}
-Durasi Berjalan  : ${durationFormatted}
-Petugas Gate     : ${asset.scannedBy}
-------------------------------------------
-
-Harap segera ditindaklanjuti untuk pemeriksaan fisik aset tersebut di dalam area gudang.
-            `;
-
-            targetEmails.forEach(emailAddr => {
-                emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-                    to_email: emailAddr,
-                    subject: emailSubject,
-                    message: emailMessage
-                }).then(
-                    () => console.log(`✅ Email warning terkirim ke ${emailAddr}`),
-                    (err) => console.error(`❌ Gagal kirim email ke ${emailAddr}:`, err)
-                );
-            });
-        }
-
-        function renderDashboard() {
-            let dashContainer = document.getElementById('dashboardGrid');
-            dashContainer.innerHTML = '';
-
-            let insideAssets = logActivity.filter(item => item.checkOut === '-');
-
-            let currentUser = sessionStorage.getItem('currentUser');
-            if (currentUser === 'Ops342') {
-                let masterCard = document.createElement('div');
-                masterCard.className = 'dash-card total-master';
-                masterCard.innerHTML = `
-                    <div class="title">Total Asset Master</div>
-                    <div class="value">${masterData.length} <span style="font-size:12px; font-weight:normal; color:var(--text-muted);">Unit</span></div>
-                `;
-                dashContainer.appendChild(masterCard);
+            if (error) {
+                playSound('error');
+                showAlert(`❌ Gagal Check Out: ${error.message}`, 'danger');
+                return;
             }
 
-            let totalCard = document.createElement('div');
-            totalCard.className = 'dash-card total-inside';
-            totalCard.innerHTML = `
-                <div class="title">Total Di Gudang</div>
-                <div class="value">${insideAssets.length} <span style="font-size:12px; font-weight:normal; color:var(--text-muted);">Unit</span></div>
-            `;
-            dashContainer.appendChild(totalCard);
-
-            let counts = {};
-            insideAssets.forEach(item => {
-                let type = (item.assetType || 'OTHER').toUpperCase();
-                counts[type] = (counts[type] || 0) + 1;
-            });
-
-            Object.keys(counts).forEach(type => {
-                let card = document.createElement('div');
-                card.className = 'dash-card';
-                card.innerHTML = `
-                    <div class="title">${type}</div>
-                    <div class="value">${counts[type]} <span style="font-size:12px; font-weight:normal; color:var(--text-muted);">Unit</span></div>
-                `;
-                dashContainer.appendChild(card);
-            });
+            playSound('success_out');
+            showAlert(`🔴 BERHASIL CHECK OUT!\n${activeLog.name} (Durasi: ${durationStr})`, 'danger');
+            document.getElementById('scanOutInput').value = '';
+            await fetchAllDataFromSupabase();
+            goHome();
         }
 
-        function renderAllTables() {
-            renderDashboard();
+        function updatePdaUI() {
+            let insideAssets = logActivity.filter(item => item.check_out === '-');
+            let totalGuests = masterData.filter(item => (item.type || '').toUpperCase() === 'GUEST').length;
 
-            let currentUser = sessionStorage.getItem('currentUser');
+            document.getElementById('insideCount').innerText = `${insideAssets.length} Orang`;
+            document.getElementById('guestCount').innerText = `${totalGuests} Guest`;
+            document.getElementById('insideBadge').innerText = insideAssets.length;
 
-            let logBody = document.getElementById('logBody');
-            logBody.innerHTML = '';
-            logActivity.forEach(item => {
-                let displayDuration = (item.checkOut === '-') ? calculateRunningDuration(item.checkInRaw) : item.duration;
-                let hoursPassed = (item.checkOut === '-') ? calculateHoursDifference(item.checkInRaw) : 0;
-                let isWarning = hoursPassed >= overdueHoursLimit;
+            let container = document.getElementById('insideListContainer');
+            if (insideAssets.length === 0) {
+                container.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:12px; padding:12px;">Belum ada tamu di dalam gudang.</div>`;
+                return;
+            }
 
-                let tr = document.createElement('tr');
-                if (isWarning) tr.style.background = '#450a0a';
-
-                tr.innerHTML = `
-                    <td><b>${item.id}</b></td>
-                    <td><span class="badge ${item.type === 'EMPLOYEE' ? 'badge-emp' : 'badge-gst'}">${item.type}</span></td>
-                    <td><b>${item.name}</b></td>
-                    <td>${item.company}</td>
-                    <td>${item.position}</td>
-                    <td><span class="badge badge-out">${item.assetType || 'OTHER'}</span></td>
-                    <td>${item.merkModel}</td>
-                    <td><b>${item.imei}</b></td>
-                    <td>${item.checkIn}</td>
-                    <td>${item.checkOut === '-' ? '<span class="badge badge-inside">Inside</span>' : item.checkOut}</td>
-                    <td><b>${displayDuration} ${isWarning ? '<span class="badge badge-warning">🚨 OVERDUE</span>' : ''}</b></td>
-                    <td><b>${item.scannedBy}</b></td>
-                `;
-                logBody.appendChild(tr);
-            });
-
-            let insideBody = document.getElementById('insideBody');
-            insideBody.innerHTML = '';
-            let insideAssets = logActivity.filter(item => item.checkOut === '-');
+            container.innerHTML = '';
             insideAssets.forEach(item => {
-                let hoursPassed = calculateHoursDifference(item.checkInRaw);
-                let isWarning = hoursPassed >= overdueHoursLimit;
-
-                let tr = document.createElement('tr');
-                if (isWarning) tr.style.background = '#450a0a';
-
-                tr.innerHTML = `
-                    <td><b>${item.id}</b></td>
-                    <td><span class="badge ${item.type === 'EMPLOYEE' ? 'badge-emp' : 'badge-gst'}">${item.type}</span></td>
-                    <td><b>${item.name}</b></td>
-                    <td>${item.company}</td>
-                    <td><span class="badge badge-out">${item.assetType || 'OTHER'}</span></td>
-                    <td>${item.merkModel}</td>
-                    <td><b>${item.imei}</b></td>
-                    <td>${item.checkIn}</td>
-                    <td><b>${calculateRunningDuration(item.checkInRaw)} ${isWarning ? `<span class="badge badge-warning">🚨 >${overdueHoursLimit} Jam</span>` : ''}</b></td>
-                    <td><b>${item.scannedBy}</b></td>
+                let div = document.createElement('div');
+                div.className = 'guest-item';
+                div.innerHTML = `
+                    <div>
+                        <div class="guest-item-name">${item.name} <span style="font-size:10px; color:#f97316;">(${item.id})</span></div>
+                        <div class="guest-item-sub">${item.imei}</div>
+                    </div>
+                    <div style="text-align:right; font-size:11px; color:#94a3b8;">
+                        Masuk:<br><b style="color:white;">${item.check_in.split(' ')[1] || item.check_in}</b>
+                    </div>
                 `;
-                insideBody.appendChild(tr);
+                container.appendChild(div);
             });
-
-            let masterBody = document.getElementById('masterBody');
-            masterBody.innerHTML = '';
-            masterData.forEach(item => {
-                let tr = document.createElement('tr');
-                let actionButtons = (currentUser === 'Ops342') ? `
-                    <button class="btn btn-outline btn-sm" onclick="openEditModal('${item.imei}')">✏️ Edit</button>
-                    <button class="btn btn-danger btn-sm" onclick="deleteMaster('${item.imei}')">🗑️</button>
-                ` : `<span style="color:var(--text-muted); font-style:italic; font-size:11px;">Restricted</span>`;
-
-                tr.innerHTML = `
-                    <td><b>${item.id}</b></td>
-                    <td><span class="badge ${item.type === 'EMPLOYEE' ? 'badge-emp' : 'badge-gst'}">${item.type}</span></td>
-                    <td><b>${item.name}</b></td>
-                    <td>${item.company}</td>
-                    <td>${item.position}</td>
-                    <td><span class="badge badge-out">${item.assetType || 'OTHER'}</span></td>
-                    <td>${item.merkModel}</td>
-                    <td><b>${item.imei}</b></td>
-                    <td style="text-align:center;">${actionButtons}</td>
-                `;
-                masterBody.appendChild(tr);
-            });
-        }
-
-        function switchTab(tabId, btn) {
-            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
-            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-            document.getElementById(tabId).style.display = 'block';
-            btn.classList.add('active');
         }
 
         function showAlert(msg, type) {
             let box = document.getElementById('alertBox');
-            box.className = `alert alert-${type}`;
+            box.className = `alert-banner alert-${type}`;
             box.innerText = msg;
             box.style.display = 'block';
-            setTimeout(() => { box.style.display = 'none'; }, 4000);
-        }
-
-        function downloadMasterTemplateCSV() {
-            let csvContent = "ID_NIK,Nama_Lengkap,Perusahaan,Jabatan,Kategori_Aset,Merk_Model,IMEI_SN\n";
-            csvContent += '"EMP-001","Budi Santoso","SPX Express","Courier","SMARTPHONE","Samsung A14","354829104829101"\n';
-            csvContent += '"GST-102","Rian Hidayat","Vendor External","IT Support","LAPTOP","ThinkPad L14","829104829101354"\n';
-
-            let blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            let url = window.URL.createObjectURL(blob);
-            let a = document.createElement('a');
-            a.href = url;
-            a.download = 'Template_Master_Asset_SPX.csv';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            window.URL.revokeObjectURL(url);
-        }
-
-        async function importMasterCSV(defaultType) {
-            let fileInput = document.getElementById('csvEmployee');
-            let file = fileInput.files[0];
-            if (!file) return;
-
-            let reader = new FileReader();
-            reader.onload = async function(e) {
-                let text = e.target.result;
-                let lines = text.split(/\r\n|\n/);
-                if (lines.length < 2) { alert("File CSV kosong!"); return; }
-
-                let firstLine = lines[0];
-                let delimiter = ',';
-                if (firstLine.includes(';')) delimiter = ';';
-                else if (firstLine.includes('\t')) delimiter = '\t';
-
-                let uniqueMap = new Map();
-
-                for (let i = 1; i < lines.length; i++) {
-                    let line = lines[i].trim();
-                    if (!line) continue;
-                    let cols = line.split(delimiter).map(c => c.trim().replace(/^"|"$/g, ''));
-
-                    if (cols.length >= 7 && cols[6]) {
-                        let imei = cols[6];
-                        uniqueMap.set(imei, {
-                            id: cols[0] || 'EMP-' + Math.floor(Math.random() * 1000),
-                            name: cols[1] || 'No Name',
-                            company: cols[2] || 'SPX Express',
-                            position: cols[3] || 'Staff',
-                            asset_type: cols[4] || 'OTHER',
-                            merk_model: cols[5] || '-',
-                            imei: imei,
-                            type: defaultType
-                        });
-                    }
-                }
-
-                let batch = Array.from(uniqueMap.values());
-
-                if (batch.length > 0) {
-                    try {
-                        let { error } = await db.from('master_data').upsert(batch);
-                        if (error) {
-                            playSound('error');
-                            alert("Gagal upload: " + error.message);
-                        } else {
-                            playSound('success_in');
-                            showAlert(`✅ Berhasil mengimpor ${batch.length} data master!`, 'success');
-                            await fetchAllDataFromSupabase();
-                        }
-                    } catch (err) {
-                        playSound('error');
-                        alert("Terjadi kesalahan koneksi.");
-                    }
-                } else {
-                    playSound('error');
-                    alert("Data CSV tidak valid!");
-                }
-                fileInput.value = '';
-            };
-            reader.readAsText(file);
-        }
-
-        function exportLogCSV() {
-            if (logActivity.length === 0) { alert('Data kosong!'); return; }
-            let csv = 'ID,Type,Nama,Perusahaan,Position,AssetType,MerkModel,IMEI_SN,CheckIn,CheckOut,Durasi,ScannedBy\n';
-            logActivity.forEach(row => {
-                csv += `"${row.id}","${row.type}","${row.name}","${row.company}","${row.position}","${row.assetType}","${row.merkModel}","${row.imei}","${row.checkIn}","${row.checkOut}","${row.duration}","${row.scannedBy}"\n`;
-            });
-            let blob = new Blob([csv], { type: 'text/csv' });
-            let url = window.URL.createObjectURL(blob);
-            let a = document.createElement('a');
-            a.href = url;
-            a.download = `Log_Gate_Control_${new Date().toISOString().slice(0,10)}.csv`;
-            a.click();
+            setTimeout(() => { box.style.display = 'none'; }, 4500);
         }
     </script>
 </body>
