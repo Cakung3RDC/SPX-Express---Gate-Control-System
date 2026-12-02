@@ -4,6 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>SPX Express - Gate Control System</title>
+    
+    <!-- PWA MANIFEST & FULLSCREEN META TAGS -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#f97316">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SPX Gate">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23f97316'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif' font-weight='900' font-size='180' fill='%23ffffff'%3ESPX%3C/text%3E%3C/svg%3E">
+
     <!-- SUPABASE JS SDK -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- EMAILJS SDK -->
@@ -1064,7 +1074,9 @@
             let user = masterData.find(item => item.imei === code);
             if (!user) {
                 playSound('error');
-                showPdaAlert(`⚠️ IMEI BELUM TERDAFTAR!\n(${code})\nSilakan pilih "+ NEW GUEST".`, 'warning');
+                showPdaAlert(`⚠️ IMEI BELUM TERDAFTAR!
+(${code})
+Silakan pilih "+ NEW GUEST".`, 'warning');
                 document.getElementById('pdaScanInInput').value = '';
                 return;
             }
@@ -1153,7 +1165,8 @@
             }
 
             playSound('success_in');
-            showPdaAlert(`🟢 CHECK IN BERHASIL!\n${user.name} (${user.imei})`, 'success');
+            showPdaAlert(`🟢 CHECK IN BERHASIL!
+${user.name} (${user.imei})`, 'success');
             await fetchAllDataFromSupabase();
         }
 
@@ -1165,7 +1178,8 @@
             let activeLog = logActivity.find(item => item.imei === code && item.checkOut === '-');
             if (!activeLog) {
                 playSound('error');
-                showPdaAlert(`❌ IMEI TIDAK DITEMUKAN DI DALAM!\n(${code}) belum Check In atau sudah Check Out.`, 'danger');
+                showPdaAlert(`❌ IMEI TIDAK DITEMUKAN DI DALAM!
+(${code}) belum Check In atau sudah Check Out.`, 'danger');
                 document.getElementById('pdaScanOutInput').value = '';
                 return;
             }
@@ -1196,7 +1210,8 @@
             }
 
             playSound('success_out');
-            showPdaAlert(`🔴 CHECK OUT BERHASIL!\n${activeLog.name} (${code})`, 'danger');
+            showPdaAlert(`🔴 CHECK OUT BERHASIL!
+${activeLog.name} (${code})`, 'danger');
             document.getElementById('pdaScanOutInput').value = '';
             await fetchAllDataFromSupabase();
             goPdaHome();
