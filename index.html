@@ -220,7 +220,9 @@
                 width: 100%; padding: 14px; font-size: 17px; font-weight: 700; border-radius: 10px;
                 border: 2px solid var(--primary); background: #020617; color: var(--text-main); outline: none;
             }
-            .pda-input-readonly { background: #0f172a; border-color: var(--border); color: #38bdf8; }
+            .pda-input-name { background: #0f172a; border-color: #38bdf8; color: #38bdf8; }
+            .pda-input-name:focus { border-color: var(--primary); color: #ffffff; }
+            
             .pda-submit-btn {
                 width: 100%; padding: 15px; border: none; border-radius: 10px; font-size: 15px; font-weight: 900;
                 color: white; cursor: pointer; text-transform: uppercase;
@@ -538,28 +540,34 @@
                     <span class="pda-action-title" style="color: #22c55e;">📥 SCAN CHECK IN</span>
                     <button class="pda-btn-back" onclick="goPdaHome()">⬅ Home</button>
                 </div>
-                <p style="font-size:12px; color:var(--text-muted);">Tembak barcode IMEI / SN yang sudah terdaftar:</p>
+                <p style="font-size:12px; color:var(--text-muted);">Siap scan beruntun! Tembak barcode IMEI yang sudah terdaftar:</p>
                 <div>
                     <label class="pda-label">Scan IMEI / Serial Number</label>
-                    <input type="text" id="pdaScanInInput" class="pda-input" placeholder="Scan IMEI di sini..." onkeydown="if(event.key==='Enter'){event.preventDefault(); submitPdaCheckIn();}">
+                    <input type="text" id="pdaScanInInput" class="pda-input" placeholder="Scan IMEI di sini..."
+                           oninput="handleAutoScanBuffer(this, submitPdaCheckIn)"
+                           onkeydown="if(event.key==='Enter'){event.preventDefault(); clearTimeout(scanTimer); submitPdaCheckIn();}">
                 </div>
                 <button class="pda-submit-btn" style="background: #16a34a;" onclick="submitPdaCheckIn()">PROSES CHECK IN</button>
             </div>
 
-            <!-- VIEW PDA: NEW GUEST (AUTO GUEST KE-N + SCAN IMEI) -->
+            <!-- VIEW PDA: NEW GUEST (NAMA BISA DIEDIT + SCAN IMEI) -->
             <div id="pdaNewGuestView" class="pda-action-card">
                 <div class="pda-action-header">
                     <span class="pda-action-title" style="color: var(--primary);">🆕 NEW GUEST & CHECK IN</span>
                     <button class="pda-btn-back" onclick="goPdaHome()">⬅ Home</button>
                 </div>
                 <div>
-                    <label class="pda-label">Nama Guest (Otomatis)</label>
-                    <input type="text" id="pdaAutoGuestName" class="pda-input pda-input-readonly" readonly>
+                    <label class="pda-label">Nama Tamu / Guest (Bisa Diedit)</label>
+                    <input type="text" id="pdaAutoGuestName" class="pda-input pda-input-name" placeholder="Ketik nama tamu..."
+                           onkeydown="if(event.key==='Enter'){event.preventDefault(); document.getElementById('pdaNewGuestImeiInput').focus();}">
                     <input type="hidden" id="pdaAutoGuestId">
+                    <span style="font-size:11px; color:var(--text-muted); display:block; margin-top:4px;">*Otomatis terisi nomor urut, tap untuk ubah ke nama asli tamu lalu lanjut scan IMEI.</span>
                 </div>
                 <div>
                     <label class="pda-label">Scan Barcode IMEI / SN</label>
-                    <input type="text" id="pdaNewGuestImeiInput" class="pda-input" placeholder="Tembak barcode IMEI..." onkeydown="if(event.key==='Enter'){event.preventDefault(); submitPdaNewGuestAndCheckIn();}">
+                    <input type="text" id="pdaNewGuestImeiInput" class="pda-input" placeholder="Tembak barcode IMEI..."
+                           oninput="handleAutoScanBuffer(this, submitPdaNewGuestAndCheckIn)"
+                           onkeydown="if(event.key==='Enter'){event.preventDefault(); clearTimeout(scanTimer); submitPdaNewGuestAndCheckIn();}">
                 </div>
                 <button class="pda-submit-btn" style="background: var(--primary);" onclick="submitPdaNewGuestAndCheckIn()">DAFTAR & LANGSUNG CHECK IN</button>
             </div>
@@ -570,10 +578,12 @@
                     <span class="pda-action-title" style="color: #ef4444;">📤 SCAN CHECK OUT</span>
                     <button class="pda-btn-back" onclick="goPdaHome()">⬅ Home</button>
                 </div>
-                <p style="font-size:12px; color:var(--text-muted);">Tembak barcode IMEI / SN untuk Check Out:</p>
+                <p style="font-size:12px; color:var(--text-muted);">Siap scan beruntun! Tembak barcode IMEI untuk Check Out:</p>
                 <div>
                     <label class="pda-label">Scan IMEI / Serial Number</label>
-                    <input type="text" id="pdaScanOutInput" class="pda-input" style="border-color: var(--danger);" placeholder="Scan IMEI di sini..." onkeydown="if(event.key==='Enter'){event.preventDefault(); submitPdaCheckOut();}">
+                    <input type="text" id="pdaScanOutInput" class="pda-input" style="border-color: var(--danger);" placeholder="Scan IMEI di sini..."
+                           oninput="handleAutoScanBuffer(this, submitPdaCheckOut)"
+                           onkeydown="if(event.key==='Enter'){event.preventDefault(); clearTimeout(scanTimer); submitPdaCheckOut();}">
                 </div>
                 <button class="pda-submit-btn" style="background: #dc2626;" onclick="submitPdaCheckOut()">PROSES CHECK OUT</button>
             </div>
@@ -679,70 +689,109 @@
         let masterData = [];
         let logActivity = [];
         let notifiedImeis = new Set();
+        let scanTimer = null;
 
-        // FUNGSI SUARA WEB AUDIO API
-        function playSound(type) {
+        // DETEKSI OTOMATIS HASIL SCAN PDA (JIKA PDA TIDAK MENGIRIM TOMBOL ENTER)
+        function handleAutoScanBuffer(inputEl, callbackFn) {
+            clearTimeout(scanTimer);
+            let val = inputEl.value.trim();
+
+            if (val.length >= 12) {
+                scanTimer = setTimeout(() => {
+                    if (inputEl.value.trim().length >= 12) {
+                        callbackFn();
+                    }
+                }, 350);
+            }
+        }
+
+        // FUNGSI SUARA BICARA (TEXT-TO-SPEECH INDONESIA) + BEEP FALLBACK
+        function speakAnnouncement(text) {
+            try {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                    let utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'id-ID';
+                    utterance.rate = 1.05;
+                    utterance.pitch = 1.0;
+
+                    let voices = window.speechSynthesis.getVoices();
+                    let idVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('id'));
+                    if (idVoice) utterance.voice = idVoice;
+
+                    window.speechSynthesis.speak(utterance);
+                }
+            } catch (e) {
+                console.error("TTS error:", e);
+            }
+        }
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        function playSound(type, personName = '') {
             try {
                 let AudioContext = window.AudioContext || window.webkitAudioContext;
-                if (!AudioContext) return;
-                let ctx = new AudioContext();
+                let ctx = AudioContext ? new AudioContext() : null;
 
                 if (type === 'success_in') {
-                    let osc1 = ctx.createOscillator();
-                    let gain1 = ctx.createGain();
-                    osc1.type = 'sine';
-                    osc1.frequency.setValueAtTime(880, ctx.currentTime);
-                    gain1.gain.setValueAtTime(0.5, ctx.currentTime);
-                    osc1.connect(gain1);
-                    gain1.connect(ctx.destination);
-                    osc1.start();
-                    osc1.stop(ctx.currentTime + 0.1);
-
-                    setTimeout(() => {
-                        let osc2 = ctx.createOscillator();
-                        let gain2 = ctx.createGain();
-                        osc2.type = 'sine';
-                        osc2.frequency.setValueAtTime(1760, ctx.currentTime);
-                        gain2.gain.setValueAtTime(0.5, ctx.currentTime);
-                        osc2.connect(gain2);
-                        gain2.connect(ctx.destination);
-                        osc2.start();
-                        osc2.stop(ctx.currentTime + 0.15);
-                    }, 100);
+                    if (ctx) {
+                        let osc1 = ctx.createOscillator();
+                        let gain1 = ctx.createGain();
+                        osc1.type = 'sine';
+                        osc1.frequency.setValueAtTime(1046.5, ctx.currentTime);
+                        gain1.gain.setValueAtTime(0.3, ctx.currentTime);
+                        osc1.connect(gain1);
+                        gain1.connect(ctx.destination);
+                        osc1.start();
+                        osc1.stop(ctx.currentTime + 0.08);
+                    }
+                    let cleanName = (personName || '').trim();
+                    speakAnnouncement(cleanName ? `Check in, ${cleanName}` : 'Check in berhasil');
 
                 } else if (type === 'success_out') {
-                    let osc = ctx.createOscillator();
-                    let gain = ctx.createGain();
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(523.25, ctx.currentTime);
-                    gain.gain.setValueAtTime(0.5, ctx.currentTime);
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start();
-                    osc.stop(ctx.currentTime + 0.25);
+                    if (ctx) {
+                        let osc = ctx.createOscillator();
+                        let gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+                        gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start();
+                        osc.stop(ctx.currentTime + 0.12);
+                    }
+                    let cleanName = (personName || '').trim();
+                    speakAnnouncement(cleanName ? `Check out, ${cleanName}` : 'Check out berhasil');
 
                 } else if (type === 'error') {
-                    let oscDeng = ctx.createOscillator();
-                    let gainDeng = ctx.createGain();
-                    oscDeng.type = 'sawtooth';
-                    oscDeng.frequency.setValueAtTime(130, ctx.currentTime);
-                    gainDeng.gain.setValueAtTime(0.9, ctx.currentTime);
-                    oscDeng.connect(gainDeng);
-                    gainDeng.connect(ctx.destination);
-                    oscDeng.start();
-                    oscDeng.stop(ctx.currentTime + 0.2);
+                    if (ctx) {
+                        let oscDeng = ctx.createOscillator();
+                        let gainDeng = ctx.createGain();
+                        oscDeng.type = 'sawtooth';
+                        oscDeng.frequency.setValueAtTime(130, ctx.currentTime);
+                        gainDeng.gain.setValueAtTime(0.8, ctx.currentTime);
+                        oscDeng.connect(gainDeng);
+                        gainDeng.connect(ctx.destination);
+                        oscDeng.start();
+                        oscDeng.stop(ctx.currentTime + 0.18);
 
-                    setTimeout(() => {
-                        let oscDot = ctx.createOscillator();
-                        let gainDot = ctx.createGain();
-                        oscDot.type = 'sawtooth';
-                        oscDot.frequency.setValueAtTime(75, ctx.currentTime);
-                        gainDot.gain.setValueAtTime(1.0, ctx.currentTime);
-                        oscDot.connect(gainDot);
-                        gainDot.connect(ctx.destination);
-                        oscDot.start();
-                        oscDot.stop(ctx.currentTime + 0.35);
-                    }, 180);
+                        setTimeout(() => {
+                            let oscDot = ctx.createOscillator();
+                            let gainDot = ctx.createGain();
+                            oscDot.type = 'sawtooth';
+                            oscDot.frequency.setValueAtTime(75, ctx.currentTime);
+                            gainDot.gain.setValueAtTime(0.9, ctx.currentTime);
+                            oscDot.connect(gainDot);
+                            gainDot.connect(ctx.destination);
+                            oscDot.start();
+                            oscDot.stop(ctx.currentTime + 0.28);
+                        }, 160);
+                    }
+                    if (personName) {
+                        setTimeout(() => speakAnnouncement(personName), 420);
+                    }
                 }
             } catch (e) {
                 console.error("Audio error:", e);
@@ -932,19 +981,19 @@
                     .eq('id_log', activeLog.id_log);
 
                 if (error) {
-                    playSound('error');
+                    playSound('error', 'Gagal check out');
                     showAlert(`❌ Gagal Check Out: ${error.message}`, 'danger');
                     return;
                 }
 
-                playSound('success_out');
+                playSound('success_out', activeLog.name);
                 showAlert(`🔴 CHECK OUT: ${activeLog.name} (${code}) by ${currentOperator}`, 'danger');
                 await fetchAllDataFromSupabase();
                 return;
             } 
 
             if (!user) {
-                playSound('error');
+                playSound('error', 'IMEI belum terdaftar');
                 showAlert(`⚠️ ASET/IMEI UNKNOWN! Silakan daftarkan di form dulu. (${code})`, 'danger');
                 document.getElementById('gImei').value = code;
                 return;
@@ -967,12 +1016,12 @@
             });
 
             if (error) {
-                playSound('error');
+                playSound('error', 'Gagal check in');
                 showAlert(`❌ Gagal Check In: ${error.message}`, 'danger');
                 return;
             }
 
-            playSound('success_in');
+            playSound('success_in', user.name);
             showAlert(`🟢 CHECK IN: ${user.name} (${code}) by ${currentOperator}`, 'success');
             await fetchAllDataFromSupabase();
         }
@@ -1011,6 +1060,7 @@
            FUNGSI KHUSUS PDA / MOBILE ANDROID
            ========================================================= */
         function goPdaHome() {
+            clearTimeout(scanTimer);
             document.getElementById('pdaHomeView').style.display = 'flex';
             document.getElementById('pdaCheckinView').style.display = 'none';
             document.getElementById('pdaNewGuestView').style.display = 'none';
@@ -1018,6 +1068,7 @@
         }
 
         function openPdaView(viewId) {
+            clearTimeout(scanTimer);
             document.getElementById('pdaHomeView').style.display = 'none';
             document.getElementById('pdaCheckinView').style.display = 'none';
             document.getElementById('pdaNewGuestView').style.display = 'none';
@@ -1051,66 +1102,78 @@
             return maxNum + 1;
         }
 
-        function openPdaNewGuestView() {
+        function prepareNextPdaGuestFields() {
             let nextNum = getNextGuestNumber();
             let padded = String(nextNum).padStart(3, '0');
-            
             document.getElementById('pdaAutoGuestName').value = `Guest ${nextNum}`;
             document.getElementById('pdaAutoGuestId').value = `GST-${padded}`;
+            document.getElementById('pdaNewGuestImeiInput').value = '';
+        }
 
+        function openPdaNewGuestView() {
+            prepareNextPdaGuestFields();
             openPdaView('pdaNewGuestView');
             setTimeout(() => {
-                let el = document.getElementById('pdaNewGuestImeiInput');
-                el.value = '';
-                el.focus();
+                document.getElementById('pdaNewGuestImeiInput').focus();
             }, 100);
         }
 
-        // PDA 1: CHECK IN (IMEI SUDAH TERDAFTAR)
+        // PDA 1: CHECK IN (TETAP DI HALAMAN SCAN CHECK IN)
         async function submitPdaCheckIn() {
-            let code = document.getElementById('pdaScanInInput').value.trim();
+            clearTimeout(scanTimer);
+            let inputEl = document.getElementById('pdaScanInInput');
+            let code = inputEl.value.trim();
             if (!code) return;
 
             let user = masterData.find(item => item.imei === code);
             if (!user) {
-                playSound('error');
-                showPdaAlert(`⚠️ IMEI BELUM TERDAFTAR!
-(${code})
-Silakan pilih "+ NEW GUEST".`, 'warning');
-                document.getElementById('pdaScanInInput').value = '';
+                playSound('error', 'IMEI belum terdaftar');
+                showPdaAlert(`⚠️ IMEI BELUM TERDAFTAR!\n(${code})\nSilakan pilih "+ NEW GUEST".`, 'warning');
+                inputEl.value = '';
+                inputEl.focus();
                 return;
             }
 
             let alreadyInside = logActivity.find(item => item.imei === code && item.checkOut === '-');
             if (alreadyInside) {
-                playSound('error');
+                playSound('error', `${user.name} sudah check in`);
                 showPdaAlert(`⚠️ ${user.name} (${code}) SUDAH CHECK IN!`, 'danger');
-                document.getElementById('pdaScanInInput').value = '';
+                inputEl.value = '';
+                inputEl.focus();
                 return;
             }
 
             await executePdaCheckInDB(user);
-            document.getElementById('pdaScanInInput').value = '';
-            goPdaHome();
+            inputEl.value = '';
+            inputEl.focus();
         }
 
-        // PDA 2: NEW GUEST + AUTO CHECK IN (SCAN IMEI)
+        // PDA 2: NEW GUEST + AUTO CHECK IN (TETAP DI HALAMAN NEW GUEST & SIAP TAMU BERIKUTNYA)
         async function submitPdaNewGuestAndCheckIn() {
-            let imeiCode = document.getElementById('pdaNewGuestImeiInput').value.trim();
+            clearTimeout(scanTimer);
+            let imeiInputEl = document.getElementById('pdaNewGuestImeiInput');
+            let imeiCode = imeiInputEl.value.trim();
             let guestName = document.getElementById('pdaAutoGuestName').value.trim();
             let guestId = document.getElementById('pdaAutoGuestId').value.trim();
 
+            if (!guestName) {
+                let nextNum = getNextGuestNumber();
+                guestName = `Guest ${nextNum}`;
+            }
+
             if (!imeiCode) {
-                playSound('error');
+                playSound('error', 'Scan barcode IMEI terlebih dahulu');
                 showPdaAlert('⚠️ Scan barcode IMEI terlebih dahulu!', 'danger');
+                imeiInputEl.focus();
                 return;
             }
 
             let existingUser = masterData.find(item => item.imei === imeiCode);
             if (existingUser) {
-                playSound('error');
+                playSound('error', `IMEI sudah terdaftar sebagai ${existingUser.name}`);
                 showPdaAlert(`⚠️ IMEI ini sudah terdaftar sebagai "${existingUser.name}"! Gunakan menu CHECK IN.`, 'warning');
-                document.getElementById('pdaNewGuestImeiInput').value = '';
+                imeiInputEl.value = '';
+                imeiInputEl.focus();
                 return;
             }
 
@@ -1127,14 +1190,15 @@ Silakan pilih "+ NEW GUEST".`, 'warning');
 
             let { error } = await db.from('master_data').upsert(newMaster);
             if (error) {
-                playSound('error');
+                playSound('error', 'Gagal simpan guest baru');
                 showPdaAlert(`❌ Gagal simpan Guest baru: ${error.message}`, 'danger');
                 return;
             }
 
             await executePdaCheckInDB(newMaster);
-            document.getElementById('pdaNewGuestImeiInput').value = '';
-            goPdaHome();
+            // Siapkan langsung slot Guest berikutnya tanpa keluar dari layar New Guest
+            prepareNextPdaGuestFields();
+            imeiInputEl.focus();
         }
 
         async function executePdaCheckInDB(user) {
@@ -1159,28 +1223,29 @@ Silakan pilih "+ NEW GUEST".`, 'warning');
             });
 
             if (error) {
-                playSound('error');
+                playSound('error', 'Gagal check in');
                 showPdaAlert(`❌ Gagal Check In: ${error.message}`, 'danger');
                 return;
             }
 
-            playSound('success_in');
-            showPdaAlert(`🟢 CHECK IN BERHASIL!
-${user.name} (${user.imei})`, 'success');
+            playSound('success_in', user.name);
+            showPdaAlert(`🟢 CHECK IN BERHASIL!\n${user.name} (${user.imei})`, 'success');
             await fetchAllDataFromSupabase();
         }
 
-        // PDA 3: CHECK OUT (SCAN IMEI)
+        // PDA 3: CHECK OUT (TETAP DI HALAMAN SCAN CHECK OUT)
         async function submitPdaCheckOut() {
-            let code = document.getElementById('pdaScanOutInput').value.trim();
+            clearTimeout(scanTimer);
+            let inputEl = document.getElementById('pdaScanOutInput');
+            let code = inputEl.value.trim();
             if (!code) return;
 
             let activeLog = logActivity.find(item => item.imei === code && item.checkOut === '-');
             if (!activeLog) {
-                playSound('error');
-                showPdaAlert(`❌ IMEI TIDAK DITEMUKAN DI DALAM!
-(${code}) belum Check In atau sudah Check Out.`, 'danger');
-                document.getElementById('pdaScanOutInput').value = '';
+                playSound('error', 'IMEI tidak ditemukan di dalam gudang');
+                showPdaAlert(`❌ IMEI TIDAK DITEMUKAN DI DALAM!\n(${code}) belum Check In atau sudah Check Out.`, 'danger');
+                inputEl.value = '';
+                inputEl.focus();
                 return;
             }
 
@@ -1204,17 +1269,16 @@ ${user.name} (${user.imei})`, 'success');
                 .eq('id_log', activeLog.id_log);
 
             if (error) {
-                playSound('error');
+                playSound('error', 'Gagal check out');
                 showPdaAlert(`❌ Gagal Check Out: ${error.message}`, 'danger');
                 return;
             }
 
-            playSound('success_out');
-            showPdaAlert(`🔴 CHECK OUT BERHASIL!
-${activeLog.name} (${code})`, 'danger');
-            document.getElementById('pdaScanOutInput').value = '';
+            playSound('success_out', activeLog.name);
+            showPdaAlert(`🔴 CHECK OUT BERHASIL!\n${activeLog.name} (${code})`, 'danger');
+            inputEl.value = '';
             await fetchAllDataFromSupabase();
-            goPdaHome();
+            inputEl.focus();
         }
 
         function renderPdaUI() {
