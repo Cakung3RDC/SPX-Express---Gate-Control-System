@@ -76,6 +76,7 @@
            ========================================= */
         .desktop-view { display: block; }
         .pda-view { display: none; }
+        .tv-view { display: none; }
 
         .main-container { padding: 20px; max-width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
 
@@ -176,11 +177,91 @@
         .email-chip span { cursor: pointer; color: var(--danger); font-weight: bold; }
 
         /* =========================================
+           TV MONITOR DASHBOARD VIEW (?tv=1)
+           ========================================= */
+        body.tv-mode .navbar,
+        body.tv-mode .desktop-view,
+        body.tv-mode .pda-view { display: none !important; }
+
+        body.tv-mode .tv-view {
+            display: flex !important;
+            flex-direction: column;
+            gap: 18px;
+            padding: 22px 28px;
+            min-height: 100vh;
+            background: #090d16;
+        }
+
+        .tv-header {
+            display: flex; justify-content: space-between; align-items: center;
+            background: #1e293b; padding: 16px 24px; border-radius: 14px;
+            border-bottom: 4px solid var(--primary);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+        }
+        .tv-brand { display: flex; align-items: center; gap: 16px; }
+        .tv-logo { background: var(--primary); color: white; padding: 8px 16px; border-radius: 10px; font-size: 26px; font-weight: 900; }
+        .tv-title { font-size: 24px; font-weight: 900; color: #f8fafc; letter-spacing: 0.5px; }
+        .tv-subtitle { font-size: 13px; color: #94a3b8; font-weight: 600; margin-top: 2px; }
+        .tv-clock-box { text-align: right; }
+        .tv-clock { font-size: 28px; font-weight: 900; color: #f97316; font-variant-numeric: tabular-nums; }
+        .tv-date { font-size: 13px; color: #cbd5e1; font-weight: 600; }
+
+        .tv-kpi-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+        }
+        .tv-kpi-card {
+            background: #1e293b; border: 1px solid #334155; border-radius: 14px;
+            padding: 18px 22px; display: flex; justify-content: space-between; align-items: center;
+            border-left: 6px solid var(--primary);
+        }
+        .tv-kpi-card.kpi-inside { border-left-color: #22c55e; background: linear-gradient(135deg, #1e293b, #064e3b); }
+        .tv-kpi-card.kpi-emp { border-left-color: #38bdf8; }
+        .tv-kpi-card.kpi-guest { border-left-color: #f59e0b; }
+        .tv-kpi-card.kpi-overdue { border-left-color: #ef4444; }
+        .tv-kpi-card.kpi-overdue.has-alert {
+            background: linear-gradient(135deg, #450a0a, #7f1d1d);
+            border-color: #ef4444;
+            animation: tvPulse 1.8s infinite;
+        }
+        @keyframes tvPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+            50% { box-shadow: 0 0 18px 4px rgba(239, 68, 68, 0.4); }
+        }
+        .tv-kpi-label { font-size: 13px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; }
+        .tv-kpi-num { font-size: 38px; font-weight: 900; color: #ffffff; line-height: 1.1; margin-top: 4px; }
+        .tv-kpi-icon { font-size: 36px; opacity: 0.9; }
+
+        .tv-board-panel {
+            flex: 1; background: #1e293b; border: 1px solid #334155; border-radius: 14px;
+            padding: 18px 22px; display: flex; flex-direction: column; overflow: hidden;
+        }
+        .tv-board-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid #334155;
+        }
+        .tv-board-title { font-size: 18px; font-weight: 900; color: #f8fafc; display: flex; align-items: center; gap: 10px; }
+        .tv-live-dot {
+            width: 12px; height: 12px; background: #22c55e; border-radius: 50%;
+            display: inline-block; box-shadow: 0 0 10px #22c55e;
+        }
+        .tv-table-wrap { overflow-y: auto; flex: 1; }
+        .tv-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+        .tv-table th {
+            background: #0f172a; color: #f97316; font-size: 13px; font-weight: 900;
+            padding: 14px 16px; text-align: left; border-bottom: 2px solid #334155;
+        }
+        .tv-table td {
+            padding: 14px 16px; border-bottom: 1px solid #334155; font-size: 15px; color: #f8fafc;
+        }
+        .tv-table tr:nth-child(even) { background: rgba(15, 23, 42, 0.45); }
+        .tv-table tr.tv-row-overdue { background: rgba(127, 29, 29, 0.65) !important; }
+
+        /* =========================================
            MOBILE / PDA ANDROID VIEW (LAYAR <= 768px)
            ========================================= */
         @media (max-width: 768px) {
-            .desktop-view { display: none !important; }
-            .pda-view { display: flex !important; flex-direction: column; gap: 14px; padding: 14px; max-width: 480px; margin: 0 auto; }
+            body:not(.tv-mode) .desktop-view { display: none !important; }
+            body:not(.tv-mode) .pda-view { display: flex !important; flex-direction: column; gap: 14px; padding: 14px; max-width: 480px; margin: 0 auto; }
 
             .navbar { padding: 10px 14px; }
             .brand-title { font-size: 15px; }
@@ -597,6 +678,85 @@
                 <div id="pdaInsideList" class="pda-guest-list"></div>
             </div>
         </div>
+
+        <!-- =======================================================
+             3. TAMPILAN TV MONITOR POS SECURITY (?tv=1)
+             ======================================================= -->
+        <div class="tv-view">
+            <div class="tv-header">
+                <div class="tv-brand">
+                    <div class="tv-logo">SPX</div>
+                    <div>
+                        <div class="tv-title">WAREHOUSE GATE MONITORING BOARD</div>
+                        <div class="tv-subtitle">Real-Time Asset & Visitor Inside Gudang • Pos Security</div>
+                    </div>
+                </div>
+                <div class="tv-clock-box">
+                    <div class="tv-clock" id="tvClock">00:00:00</div>
+                    <div class="tv-date" id="tvDate">-</div>
+                </div>
+            </div>
+
+            <div class="tv-kpi-grid">
+                <div class="tv-kpi-card kpi-inside">
+                    <div>
+                        <div class="tv-kpi-label">Total Di Dalam Gudang</div>
+                        <div class="tv-kpi-num" id="tvTotalInside">0</div>
+                    </div>
+                    <div class="tv-kpi-icon">🟢</div>
+                </div>
+                <div class="tv-kpi-card kpi-emp">
+                    <div>
+                        <div class="tv-kpi-label">Aset Employee</div>
+                        <div class="tv-kpi-num" id="tvEmpInside">0</div>
+                    </div>
+                    <div class="tv-kpi-icon">🪪</div>
+                </div>
+                <div class="tv-kpi-card kpi-guest">
+                    <div>
+                        <div class="tv-kpi-label">Aset Guest / Tamu</div>
+                        <div class="tv-kpi-num" id="tvGuestInside">0</div>
+                    </div>
+                    <div class="tv-kpi-icon">👤</div>
+                </div>
+                <div class="tv-kpi-card kpi-overdue" id="tvOverdueCard">
+                    <div>
+                        <div class="tv-kpi-label" id="tvOverdueLabel">Status Overdue</div>
+                        <div class="tv-kpi-num" id="tvOverdueCount">0</div>
+                    </div>
+                    <div class="tv-kpi-icon">🚨</div>
+                </div>
+            </div>
+
+            <div class="tv-board-panel">
+                <div class="tv-board-header">
+                    <div class="tv-board-title">
+                        <span class="tv-live-dot"></span>
+                        DAFTAR ASET & TAMU AKTIF DI DALAM GUDANG
+                    </div>
+                    <div style="font-size:13px; color:#94a3b8; font-weight:700;" id="tvLastSync">Live Sync Aktif</div>
+                </div>
+                <div class="tv-table-wrap">
+                    <table class="tv-table">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>ID</th>
+                                <th>Kategori</th>
+                                <th>Nama Lengkap</th>
+                                <th>Perusahaan</th>
+                                <th>Jenis Aset</th>
+                                <th>IMEI / Serial Number</th>
+                                <th>Waktu Masuk</th>
+                                <th>Durasi Di Dalam</th>
+                                <th>Petugas Scan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tvInsideBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- MODAL EDIT MASTER (DESKTOP) -->
@@ -678,6 +838,10 @@
             emailjs.init(EMAILJS_PUBLIC_KEY);
         }
 
+        // DETEKSI MODE TV (?tv=1)
+        const urlParams = new URLSearchParams(window.location.search);
+        const IS_TV_MODE = urlParams.get('tv') === '1';
+
         let targetEmails = [];
         let overdueHoursLimit = 12;
 
@@ -707,6 +871,7 @@
 
         // FUNGSI SUARA BICARA (TEXT-TO-SPEECH INDONESIA) + BEEP FALLBACK
         function speakAnnouncement(text) {
+            if (IS_TV_MODE) return;
             try {
                 if ('speechSynthesis' in window) {
                     window.speechSynthesis.cancel();
@@ -731,6 +896,7 @@
         }
 
         function playSound(type, personName = '') {
+            if (IS_TV_MODE) return;
             try {
                 let AudioContext = window.AudioContext || window.webkitAudioContext;
                 let ctx = AudioContext ? new AudioContext() : null;
@@ -799,6 +965,11 @@
         }
 
         window.onload = function() {
+            if (IS_TV_MODE) {
+                initTvMode();
+                return;
+            }
+
             let activeUser = sessionStorage.getItem('currentUser');
             if (sessionStorage.getItem('isLoggedIn') === 'true' && activeUser) {
                 showAppScreen(activeUser);
@@ -807,6 +978,36 @@
                 document.getElementById('appScreen').style.display = 'none';
             }
         };
+
+        async function initTvMode() {
+            document.body.classList.add('tv-mode');
+            document.getElementById('loginOverlay').style.display = 'none';
+            document.getElementById('appScreen').style.display = 'block';
+
+            updateTvClock();
+            setInterval(updateTvClock, 1000);
+
+            await fetchSettingsFromSupabase();
+            await fetchAllDataFromSupabase();
+            listenRealtimeChanges();
+
+            // Refresh durasi berjalan di layar TV setiap 30 detik
+            setInterval(() => {
+                renderTvBoard();
+            }, 30000);
+        }
+
+        function updateTvClock() {
+            let now = new Date();
+            let clockEl = document.getElementById('tvClock');
+            let dateEl = document.getElementById('tvDate');
+            if (clockEl) {
+                clockEl.innerText = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            }
+            if (dateEl) {
+                dateEl.innerText = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            }
+        }
 
         function handleLogin(e) {
             e.preventDefault();
@@ -854,7 +1055,8 @@
             let resLimit = await db.from('system_settings').select('*').eq('key', 'overdue_hours').single();
             if (resLimit.data) {
                 overdueHoursLimit = parseFloat(resLimit.data.value) || 12;
-                document.getElementById('settingOverdueHours').value = overdueHoursLimit;
+                let settingInput = document.getElementById('settingOverdueHours');
+                if (settingInput) settingInput.value = overdueHoursLimit;
             }
 
             let resEmails = await db.from('notification_emails').select('*');
@@ -866,6 +1068,7 @@
 
         function renderEmailChips() {
             let container = document.getElementById('emailChipsContainer');
+            if (!container) return;
             container.innerHTML = '';
             targetEmails.forEach(email => {
                 let chip = document.createElement('div');
@@ -882,6 +1085,7 @@
             overdueHoursLimit = parseFloat(val);
             showAlert('✅ Batas waktu overdue berhasil diperbarui!', 'success');
             renderAllTables();
+            renderTvBoard();
         }
 
         async function addNotificationEmail() {
@@ -925,7 +1129,8 @@
             }
             renderAllTables();
             renderPdaUI();
-            checkAndTriggerOverdueAlerts();
+            renderTvBoard();
+            if (!IS_TV_MODE) checkAndTriggerOverdueAlerts();
         }
 
         function listenRealtimeChanges() {
@@ -940,8 +1145,67 @@
         function focusScanner() {
             setTimeout(() => {
                 let el = document.getElementById('scanInput');
-                if (el && window.innerWidth > 768) el.focus();
+                if (el && window.innerWidth > 768 && !IS_TV_MODE) el.focus();
             }, 200);
+        }
+
+        /* =========================================================
+           RENDER TV MONITOR BOARD (?tv=1)
+           ========================================================= */
+        function renderTvBoard() {
+            let insideAssets = logActivity.filter(item => item.checkOut === '-');
+            let empCount = insideAssets.filter(item => (item.type || '').toUpperCase() === 'EMPLOYEE').length;
+            let guestCount = insideAssets.filter(item => (item.type || '').toUpperCase() === 'GUEST').length;
+            let overdueCount = insideAssets.filter(item => calculateHoursDifference(item.checkInRaw) >= overdueHoursLimit).length;
+
+            document.getElementById('tvTotalInside').innerText = insideAssets.length;
+            document.getElementById('tvEmpInside').innerText = empCount;
+            document.getElementById('tvGuestInside').innerText = guestCount;
+            document.getElementById('tvOverdueCount').innerText = overdueCount;
+            document.getElementById('tvOverdueLabel').innerText = `Overdue (>${overdueHoursLimit} Jam)`;
+
+            let overdueCard = document.getElementById('tvOverdueCard');
+            if (overdueCount > 0) {
+                overdueCard.classList.add('has-alert');
+            } else {
+                overdueCard.classList.remove('has-alert');
+            }
+
+            let tvSync = document.getElementById('tvLastSync');
+            if (tvSync) {
+                tvSync.innerText = `Update: ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+            }
+
+            let tbody = document.getElementById('tvInsideBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            if (insideAssets.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:40px; color:#94a3b8; font-size:18px;">✅ Tidak ada aset atau tamu di dalam gudang saat ini.</td></tr>`;
+                return;
+            }
+
+            insideAssets.forEach((item, idx) => {
+                let hoursPassed = calculateHoursDifference(item.checkInRaw);
+                let isOverdue = hoursPassed >= overdueHoursLimit;
+
+                let tr = document.createElement('tr');
+                if (isOverdue) tr.className = 'tv-row-overdue';
+
+                tr.innerHTML = `
+                    <td><b>${idx + 1}</b></td>
+                    <td><b>${item.id}</b></td>
+                    <td><span class="badge ${item.type === 'EMPLOYEE' ? 'badge-emp' : 'badge-gst'}" style="font-size:12px; padding:4px 10px;">${item.type}</span></td>
+                    <td><b style="font-size:16px;">${item.name}</b></td>
+                    <td>${item.company}</td>
+                    <td>${item.assetType || 'SMARTPHONE'} (${item.merkModel || '-'})</td>
+                    <td><b style="color:#38bdf8;">${item.imei}</b></td>
+                    <td>${item.checkIn}</td>
+                    <td><b>${calculateRunningDuration(item.checkInRaw)} ${isOverdue ? '<span class="badge badge-warning" style="font-size:11px; margin-left:6px;">🚨 OVERDUE</span>' : ''}</b></td>
+                    <td>${item.scannedBy}</td>
+                `;
+                tbody.appendChild(tr);
+            });
         }
 
         /* =========================================================
@@ -1196,7 +1460,6 @@
             }
 
             await executePdaCheckInDB(newMaster);
-            // Siapkan langsung slot Guest berikutnya tanpa keluar dari layar New Guest
             prepareNextPdaGuestFields();
             imeiInputEl.focus();
         }
